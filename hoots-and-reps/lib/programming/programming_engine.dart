@@ -1197,23 +1197,9 @@ class DeterministicProgrammingEngine {
             'bench_press',
             'horizontal_push',
             LoadingPattern.deload,
-            const [StrengthSet(sets: 3, reps: 6, percent: .55)],
+            const [StrengthSet(sets: 3, reps: 5, percent: .65)],
             {'shoulder', 'triceps'},
           ),
-          _bodyweight(
-            'Hanging Knee-Raise Deload Practice',
-            'hanging_core',
-            2,
-            6,
-            {'core', 'grip', 'shoulder'},
-            skill: 'intermediate',
-          ),
-          _bodyweight('Wall-Facing Handstand Deload Hold', 'inversion', 2, 1, {
-            'inversion',
-            'overhead',
-            'shoulder',
-            'core',
-          }, skill: 'advanced'),
         ],
         [
           _work(
@@ -1222,7 +1208,7 @@ class DeterministicProgrammingEngine {
             'clean_and_jerk',
             'olympic_lift',
             LoadingPattern.deload,
-            const [StrengthSet(sets: 5, reps: 1, percent: .55)],
+            const [StrengthSet(sets: 5, reps: 2, percent: .60)],
             {'hinge', 'overhead', 'front_rack'},
             skill: 'advanced',
           ),
@@ -1234,10 +1220,9 @@ class DeterministicProgrammingEngine {
             'deadlift',
             'hinge',
             LoadingPattern.deload,
-            const [StrengthSet(sets: 3, reps: 5, percent: .55)],
+            const [StrengthSet(sets: 3, reps: 4, percent: .60)],
             {'posterior_chain', 'grip', 'systemic'},
           ),
-          _bodyweight('Dead-Bug Deload Circuit', 'core', 2, 8, {'core'}),
         ],
       ];
     }
@@ -3050,9 +3035,11 @@ class DeterministicProgrammingEngine {
     if (id.contains('row_swing')) return 'The Pendulum of Night';
     if (id.contains('bike_sandbag_rope')) return 'The Siege of Radiant Stone';
     if (id.contains('wall_ball_row')) return 'The Meteor Barrage';
+    if (id.contains('row_technique_deload')) return 'The Quiet Anvil';
     if (id.contains('ski_db_snatch')) return 'The Frostfire Crucible';
     if (id.contains('shuttle')) return 'The Turning Comet';
     if (id.contains('steady_row')) return 'The Long Vigil';
+    if (id.contains('bike_db_suitcase_carry')) return 'The Loadbearer’s Circuit';
     if (id.contains('thruster_pull')) return 'The High Dominion';
     if (id.contains('ski_muscle_up')) return 'The Frostbound Ascent';
     if (id.contains('ski_threshold')) return 'The Pulse of the Frozen Star';

@@ -119,6 +119,39 @@ void main() {
     );
   });
 
+  test(
+    'week four has clear deload conditioning without stacked easy rowing',
+    () {
+      final deload = engine.generateWeek(
+        athlete: athlete,
+        weekOf: DateTime(2026, 8, 17),
+        phaseWeek: 4,
+      );
+      final training = deload.days.where((day) => !day.isRest).toList();
+
+      expect(
+        training.map((day) => day.conditioning!.format),
+        orderedEquals([
+          'Intervals',
+          'AMRAP',
+          'Intervals',
+          'EMOM',
+          'Zone 2 aerobic capacity',
+        ]),
+      );
+      expect(
+        training
+            .map((day) => day.conditioning!.prescription.join(' '))
+            .join(' '),
+        allOf(
+          contains('same box height for every level'),
+          contains('Then complete 8 AbMat sit-ups'),
+          isNot(contains('continuous row')),
+        ),
+      );
+    },
+  );
+
   test('readiness changes are explicit and deterministic', () {
     final planned = engine
         .generateWeek(
@@ -1530,11 +1563,11 @@ void main() {
       conditioning.where((work) => work.format == 'Intervals'),
       hasLength(12),
     );
-    expect(conditioning.where((work) => work.format == 'EMOM'), hasLength(8));
+    expect(conditioning.where((work) => work.format == 'EMOM'), hasLength(9));
     expect(conditioning.where((work) => work.format == 'AMRAP'), hasLength(12));
     expect(
       conditioning.where((work) => work.format == 'Steady aerobic'),
-      hasLength(4),
+      hasLength(3),
     );
     expect(
       conditioning.where((work) => work.format == 'Zone 2 aerobic capacity'),

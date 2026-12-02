@@ -284,7 +284,20 @@ class DeadlineApp(Tk):
         if not text.strip():
             if required: raise ValueError("A due date is required")
             return None
-        return datetime.strptime(text.strip(), DATE_FORMAT).replace(tzinfo=self.zone)
+        text = text.strip()
+        # Try parsing with full format first (YYYY-MM-DD HH:MM)
+        try:
+            return datetime.strptime(text, DATE_FORMAT).replace(tzinfo=self.zone)
+        except ValueError:
+            pass
+        # Try date-only formats and default to 11:59 PM
+        for date_format in ["%Y-%m-%d", "%m/%d/%Y"]:
+            try:
+                dt = datetime.strptime(text, date_format).replace(hour=23, minute=59)
+                return dt.replace(tzinfo=self.zone)
+            except ValueError:
+                continue
+        raise ValueError(f"Invalid date format: '{text}'. Use YYYY-MM-DD HH:MM, YYYY-MM-DD, or MM/DD/YYYY")
 
     def _manual_selected(self):
         selected = self.tree.selection()

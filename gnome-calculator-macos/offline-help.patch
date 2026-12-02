@@ -1,0 +1,16 @@
+diff --git a/src/gnome-calculator.vala b/src/gnome-calculator.vala
+--- a/src/gnome-calculator.vala
++++ b/src/gnome-calculator.vala
+@@ -260,6 +260,12 @@ public class Calculator : Adw.Application
+ 
+     private void help_cb ()
+     {
++        var native_help_uri = Environment.get_variable ("GNOME_CALCULATOR_HELP_URI");
++        if (native_help_uri != null)
++        {
++            Gtk.show_uri (get_active_window (), native_help_uri, Gdk.CURRENT_TIME);
++            return;
++        }
+ #if GTK_5_0_or_above
+         launch_help.begin ((obj,res)=>
+         {

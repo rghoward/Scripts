@@ -1,0 +1,258 @@
+% Shared source for the student and instructor editions of 1.2.
+\documentclass[11pt,landscape]{article}
+\usepackage[left=0.62in,right=0.62in,top=0.88in,bottom=0.62in,headheight=24pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\definecolor{accent}{HTML}{1F6F78}
+\definecolor{paleaccent}{HTML}{E8F2F3}
+\definecolor{questplum}{HTML}{5B3F76}
+\definecolor{questgold}{HTML}{B7832F}
+\definecolor{palegold}{HTML}{FBF4E8}
+\definecolor{rulegray}{HTML}{B9C4C7}
+\definecolor{ink}{HTML}{1D2528}
+\color{ink}
+\newif\ifinstructor
+\ifdefined\InstructorEdition\instructortrue\else\instructorfalse\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\renewcommand{\arraystretch}{1.35}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=0.42em,topsep=0.2em}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.25em,topsep=0.15em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{accent}{\textsc{Discrete Mathematics}} \;|\; 1.2 Logic Puzzles}
+\rhead{\ifinstructor Instructor edition\else Student edition\fi}
+\cfoot{\textcolor{accent}{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\lessonpage}[2]{\clearpage\vspace*{0.1em}\textcolor{questgold}{\small\textsc{Logic quest}}\par\vspace{0.08em}{\Large\bfseries #1}\hfill\textcolor{questplum}{\large #2}\par\vspace{0.3em}\textcolor{rulegray}{\rule{\textwidth}{0.55pt}}\vspace{0.45em}}
+\newcommand{\writein}[1][1.0in]{\par\vspace{0.2em}\textcolor{rulegray}{\rule{\linewidth}{0.45pt}}\par\vspace{#1}}
+\newcommand{\answer}[1]{\ifinstructor\textcolor{accent}{\textbf{#1}}\else\strut\fi}
+\newcommand{\fieldanswer}[2]{\ifinstructor\textcolor{accent}{#2}\else\underline{\hspace{#1}}\fi}
+\newcommand{\mathfieldanswer}[2]{\ifinstructor\textcolor{accent}{#2}\else\underline{\hspace{#1}}\fi}
+\newcommand{\response}[2][0.6in]{\ifinstructor\par\vspace{0.12em}\textcolor{accent}{\textbf{#2}}\par\vspace{0.16em}\else\writein[#1]\fi}
+\newcommand{\instructornote}[1]{\ifinstructor\par\vspace*{0.22in}\noindent\colorbox{paleaccent}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textcolor{accent}{\textbf{Teaching note.}} #1}}\par\fi}
+\newcommand{\speechbubble}[2]{\begin{minipage}[t]{#1}\centering\fcolorbox{questplum}{palegold}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\small #2}}\\[-0.1em]\textcolor{questplum}{\rule{0.34in}{0.45pt}}\end{minipage}}
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{1.0in}
+{\color{accent}\rule{2.4in}{2pt}}\par\vspace{0.35in}
+{\fontsize{34}{39}\selectfont\bfseries Logic Puzzles}\par
+\vspace{0.18in}{\Large A logic quest notebook \quad 1.2}\par
+\vfill
+\begin{tabular}{@{}ll}Name: & \rule{3.2in}{0.45pt}\\[1.1em]Date: & \rule{3.2in}{0.45pt}\end{tabular}
+\vfill
+\textcolor{questplum}{\large Turn the story into propositions. Let the logic make the call.}
+
+\lessonpage{Your logic toolkit}{Everything from 1.1 is fair game}
+We will use truth values, $\neg$, $\land$, $\lor$, $\oplus$, $\rightarrow$, and $\leftrightarrow$. The new skill is to build a faithful model before trying to solve the story.
+\vspace{0.15in}
+\begin{enumerate}
+  \item represent a person\textquoteright s type and a spoken statement with propositions;
+  \item translate a truth-teller/liar puzzle into logical conditions;
+  \item use a truth table to find the consistent case;
+  \item solve a one-true-inscription puzzle by testing its cases.
+\end{enumerate}
+\vfill
+\textbf{Warm-up.}\quad If a person always tells the truth, can one false statement expose them?
+\writein[1.0in]
+\instructornote{Retrieve the difference between a statement\textquoteright s truth value and the truth value of a conditional or biconditional. Students will need both.}
+
+\lessonpage{The puzzle rulebook}{Truths, lies, and no in-between}
+In this lesson, each character is exactly one of two types:
+\begin{itemize}
+  \item a \textbf{truth-teller}, whose statements are always true;
+  \item a \textbf{liar}, whose statements are always false.
+\end{itemize}
+For one character, let $T$ mean ``this character is a truth-teller,'' let $L$ mean ``this character is a liar,'' and let $S$ mean ``the character\textquoteright s statement is true.''
+\begin{center}
+\begin{tabular}{c l}
+$T\rightarrow$ \fieldanswer{1.2in}{$S$} & A truth-teller makes a true statement.\\[0.8em]
+$L\rightarrow$ \fieldanswer{1.2in}{$\neg S$} & A liar makes a false statement.
+\end{tabular}
+\end{center}
+\vfill
+Because this lesson has exactly these two types, $L\equiv$ \fieldanswer{1.2in}{$\neg T$}. Thus the two rules can be combined into the convenient shortcut
+\[T\leftrightarrow\mathfieldanswer{1.2in}{S}.\]
+\textbf{Important.}\quad This shortcut depends on having only truth-tellers and liars. What changes if a later puzzle includes someone who can make either true or false statements?
+\response[0.55in]{The reverse direction is no longer valid: a true statement would not necessarily identify a truth-teller. Keep the directional rules instead.}
+\instructornote{Teach the two implications first. Derive $T\leftrightarrow S$ only after students see that the two types are exhaustive; this prepares them for later puzzles with an unrestricted speaker type.}
+
+\lessonpage{A puzzle that breaks}{Can the statement match its speaker?}
+Nora says, ``I am a liar.'' Let $p$ mean ``Nora is a truth-teller.''
+\par\vspace{0.15in}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+Nora\textquoteright s statement & \fieldanswer{6.6in}{$\neg p$}\\[1.0em]
+Required puzzle condition & \fieldanswer{6.6in}{$p\leftrightarrow\neg p$}
+\end{tabularx}
+\vfill
+\textbf{Try both possibilities.}\quad What happens if $p$ is true? What happens if $p$ is false?
+\response[0.85in]{If $p$ is true, Nora\textquoteright s statement is false; if $p$ is false, her statement is true. Neither case matches her type, so this puzzle has no consistent solution.}
+\instructornote{This is a useful early surprise: not every collection of statements has a consistent assignment. Do not call it a paradox without first showing the two cases.}
+
+\lessonpage{A conversation at Crail}{Two speakers, two possible types}
+At the Citadel of Crail, the Hootsman and Zargothrax are each either a truth-teller or a liar.
+\begin{center}
+\begin{tabular}{c l}
+$p$ & The Hootsman is a truth-teller.\\[0.7em]
+$q$ & Zargothrax is a truth-teller.
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{c@{\qquad\qquad}c}
+\speechbubble{2.15in}{\textbf{The Hootsman}\par ``Zargothrax is a liar.''} &
+\speechbubble{2.15in}{\textbf{Zargothrax}\par ``We are different types.''}\\[-0.7em]
+\multicolumn{2}{c}{\includegraphics[width=3.7in]{assets/illustrations/hootsman-zargothrax.png}}
+\end{tabular}
+\end{center}
+\vfill
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+The Hootsman\textquoteright s statement is & \fieldanswer{3.7in}{$\neg q$}.\\[0.9em]
+Zargothrax\textquoteright s statement is & \fieldanswer{3.7in}{$p\oplus q$}.
+\end{tabularx}
+\vfill
+\instructornote{No Gloryhammer knowledge is needed. ``Different types'' means exactly one of $p,q$ is true, so write $p\oplus q$ with parentheses whenever it is combined with another connective.}
+
+\lessonpage{Translate what they said}{Make each speaker match their claim}
+Use the speaker rules to make each type match the truth value of that speaker\textquoteright s statement.
+\par\vspace{0.1in}
+\textbf{The Hootsman\textquoteright s condition:}\par \fieldanswer{8.2in}{$p\leftrightarrow\neg q$}
+\par\vspace{0.32in}
+\textbf{Zargothrax\textquoteright s condition:}\par \fieldanswer{8.2in}{$q\leftrightarrow(p\oplus q)$}
+\par\vspace{0.32in}
+Both must be true, so the full conjunction is\par
+\fieldanswer{8.2in}{$(p\leftrightarrow\neg q)\land\bigl(q\leftrightarrow(p\oplus q)\bigr)$}
+\vfill
+\textbf{Before calculating:} What would a row mean if the Hootsman\textquoteright s condition were false?
+\response[0.65in]{That row says the Hootsman\textquoteright s type does not match the truth value of the Hootsman\textquoteright s statement, so it cannot be a solution.}
+\instructornote{Students often use $p\rightarrow S$ instead of $p\leftrightarrow S$. Ask what would happen when the speaker is a liar; the reverse direction is essential.}
+
+\lessonpage{Test every possibility}{Keep the intermediate columns}
+Complete the table for the two conditions. A solution must make the full conjunction true.
+\begin{center}
+\begin{tabular}{c c|c|c|c|c|c}
+$p$ & $q$ & $\neg q$ & $p\oplus q$ & $p\leftrightarrow\neg q$ & $q\leftrightarrow(p\oplus q)$ & \shortstack{$(p\leftrightarrow\neg q)\land$\\$(q\leftrightarrow(p\oplus q))$}\\\hline
+$T$ & $T$ & \answer{$F$} & \answer{$F$} & \answer{$F$} & \answer{$F$} & \answer{$F$}\\
+$T$ & $F$ & \answer{$T$} & \answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$F$}\\
+$F$ & $T$ & \answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$T$} & \answer{$T$}\\
+$F$ & $F$ & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$T$} & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Conclusion.}\quad The Hootsman is \fieldanswer{1.5in}{a liar}; Zargothrax is \fieldanswer{1.5in}{a truth-teller}.
+\instructornote{Have students identify the surviving row first, then translate its $p,q$ values back into the story. This prevents a correct table from becoming an incorrect verbal answer.}
+
+\lessonpage{Tell the story of the row}{Translate symbols back to people}
+The surviving row has $p=$ \fieldanswer{0.55in}{$F$} and $q=$ \fieldanswer{0.55in}{$T$}.
+\begin{itemize}
+  \item The Hootsman is \fieldanswer{1.4in}{a liar}. The Hootsman says ``Zargothrax is a liar,'' and that statement is \fieldanswer{1.2in}{false}.
+  \item Zargothrax is \fieldanswer{1.8in}{a truth-teller}. Zargothrax says ``We are different types,'' and that statement is \fieldanswer{1.2in}{true}.
+\end{itemize}
+\vfill
+\textbf{Sanity check.}\quad Why is it not enough merely to find one true statement in the puzzle?
+\response[0.65in]{Each speaker\textquoteright s statement must match that speaker\textquoteright s type. Both biconditional conditions must be true at the same time.}
+\instructornote{This verbal check is worth doing. It makes the abstract biconditionals feel like a faithful record of the story rather than a formula assembled by ritual.}
+
+\lessonpage{A deduction shortcut}{Chase one assumption at a time}
+For a small puzzle, a short case analysis can replace a full table.
+\par\vspace{0.12in}
+\textbf{Assume the Hootsman is a truth-teller.}
+\begin{itemize}
+  \item The Hootsman\textquoteright s claim makes Zargothrax a \fieldanswer{1.4in}{liar}.
+  \item Zargothrax\textquoteright s claim, ``We are different types,'' would be \fieldanswer{1.2in}{true}.
+  \item Therefore this case is a \fieldanswer{1.5in}{contradiction}.
+\end{itemize}
+\textbf{Assume the Hootsman is a liar.}
+\begin{itemize}
+  \item The Hootsman\textquoteright s claim is false, so Zargothrax is \fieldanswer{1.4in}{not a liar}.
+  \item Therefore Zargothrax is a \fieldanswer{1.7in}{truth-teller}, and the two types are different.
+\end{itemize}
+\vfill
+\textbf{Result.}\quad The surviving case is \fieldanswer{4.5in}{the Hootsman is a liar and Zargothrax is a truth-teller}. 
+\instructornote{Present this after, not before, the truth table. The table is systematic; the shortcut is useful once students understand what a consistent assignment means.}
+
+\lessonpage{Your turn: two speakers}{Model before you guess}
+Arin says, ``Bela is a truth-teller.'' Bela says, ``Arin is a liar.''
+\par\vspace{0.1in}
+Let $p$ mean ``Arin is a truth-teller'' and $q$ mean ``Bela is a truth-teller.''
+\begin{itemize}
+  \item Arin\textquoteright s statement: \fieldanswer{2.0in}{$q$}
+  \item Bela\textquoteright s statement: \fieldanswer{2.0in}{$\neg p$}
+  \item Arin\textquoteright s condition: \fieldanswer{3.0in}{$p\leftrightarrow q$}
+  \item Bela\textquoteright s condition: \fieldanswer{3.0in}{$q\leftrightarrow\neg p$}
+\end{itemize}
+\begin{center}
+\begin{tabular}{c c|c|c|c|c}
+$p$ & $q$ & $\neg p$ & $p\leftrightarrow q$ & $q\leftrightarrow\neg p$ & $(p\leftrightarrow q)\land(q\leftrightarrow\neg p)$\\\hline
+$T$ & $T$ & \answer{$F$} & \answer{$T$} & \answer{$F$} & \answer{$F$}\\
+$T$ & $F$ & \answer{$F$} & \answer{$F$} & \answer{$T$} & \answer{$F$}\\
+$F$ & $T$ & \answer{$T$} & \answer{$F$} & \answer{$T$} & \answer{$F$}\\
+$F$ & $F$ & \answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Conclusion.}\quad \fieldanswer{6.5in}{Every row makes the full conjunction false, so this puzzle has no solution.}
+\instructornote{This is deliberately a no-solution puzzle. The first condition requires $p$ and $q$ to have the same truth value, while the second requires them to have opposite truth values.}
+
+\lessonpage{How many endings?}{Read the final conjunction column}
+After modeling every puzzle condition, combine them with $\land$. A row is a solution exactly when the \textbf{full conjunction} is true.
+\begin{center}
+\begin{tabular}{c c l}
+\textbf{Final column contains} & \textbf{Number of true rows} & \textbf{Meaning}\\\hline
+no $T$ entries & \fieldanswer{0.55in}{$0$} & \fieldanswer{4.4in}{No assignment satisfies every condition: \textbf{no solution}.}\\[0.9em]
+exactly one $T$ entry & \fieldanswer{0.55in}{$1$} & \fieldanswer{4.4in}{Exactly one assignment satisfies every condition: \textbf{one solution}.}\\[0.9em]
+two or more $T$ entries & \fieldanswer{1.0in}{$2$ or more} & \fieldanswer{4.4in}{More than one assignment satisfies every condition: \textbf{multiple solutions}.}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Quick check.}\quad What does the all-$F$ final column on the previous page tell us?
+\response[0.55in]{No assignment satisfies both speaker conditions, so the puzzle has no solution.}
+\instructornote{Make students say ``rows that satisfy every condition,'' not merely ``true rows.'' The conjunction represents the entire puzzle.}
+
+\lessonpage{The gem-chest riddle}{A different kind of logic puzzle}
+Three sealed chests contain exactly one gem. Exactly \emph{one} inscription is true.
+\begin{center}
+\begin{tabular}{c l}
+Chest A & ``The gem is not in Chest A.''\\[0.7em]
+Chest B & ``The gem is in Chest A.''\\[0.7em]
+Chest C & ``The gem is not in Chest B.''
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=5.25in]{assets/illustrations/logic-puzzle-chests.png}
+\end{center}
+\vfill
+The cases are simple: the gem is in A, in B, or in C. In each case, count the true inscriptions.
+\writein[0.9in]
+\instructornote{This is not a truth-teller/liar puzzle: the truth values belong to inscriptions, not speaker types. Make that distinction explicit.}
+
+\lessonpage{Check each chest}{One row for each possible location}
+Let $a,b,c$ mean ``the gem is in Chest A, B, C,'' respectively. Exactly one of $a,b,c$ is true.
+\begin{center}
+\begin{tabular}{c c c|c c c|c}
+$a$ & $b$ & $c$ & \text{A inscription }$\neg a$ & \text{B inscription }$a$ & \text{C inscription }$\neg b$ & \# true\\\hline
+$T$ & $F$ & $F$ & \answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$2$}\\
+$F$ & $T$ & $F$ & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$1$}\\
+$F$ & $F$ & $T$ & \answer{$T$} & \answer{$F$} & \answer{$T$} & \answer{$2$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Select the row with exactly one true inscription.}\quad The gem is in \fieldanswer{1.2in}{Chest B}.
+\instructornote{Students may be tempted to use all eight rows of a three-variable table. The condition ``exactly one gem'' reduces the possibilities to these three rows.}
+
+\lessonpage{Final quest}{Show the model, then the answer}
+Two guardians are each either truthful or lying. Kai says, ``Lena is lying.'' Lena says, ``Kai is lying.''
+\begin{enumerate}
+  \item Let $p$ mean ``Kai is truthful'' and $q$ mean ``Lena is truthful.'' Write the two speaker conditions.\ifinstructor\par\textcolor{accent}{\textbf{$p\leftrightarrow\neg q$ and $q\leftrightarrow\neg p$.}}\fi
+  \item Which assignments of $p,q$ satisfy both conditions?\ifinstructor\par\textcolor{accent}{\textbf{$(T,F)$ and $(F,T)$.}}\fi
+  \item Does the information determine a unique pair of types?\ifinstructor\par\textcolor{accent}{\textbf{No. Either Kai is truthful and Lena is lying, or the reverse.}}\fi
+\end{enumerate}
+\ifinstructor\writein[0.35in]\else\writein[1.55in]\fi
+\instructornote{The point is that a correctly modeled puzzle need not have a unique solution. Ask what additional statement would be needed to distinguish the two cases.}
+\end{document}

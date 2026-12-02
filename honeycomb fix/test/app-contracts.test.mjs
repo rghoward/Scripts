@@ -127,13 +127,39 @@ test("photo warming is allocated per child and stale prefetches are aborted", ()
   );
 });
 
-test("viewed and prefetched originals persist in the LRU cache", () => {
+test("full-resolution viewing does not compete with startup caching", () => {
   assert.match(
     dashboard,
     /if \(response\.ok\) await photoCache\.store\(cache, url, response\)/,
   );
-  assert.doesNotMatch(dashboard, /shouldPersistOriginal/);
+  assert.match(dashboard, /photos\.slice\(0, PHOTO_CACHE_THUMB_PER_CHILD\)/);
+  assert.doesNotMatch(
+    dashboard.match(
+      /function persistentPhotoUrls\(\)[\s\S]*?\n  }\n\n  async function syncRecentPhotoCache/,
+    )?.[0] || "",
+    /imageUrl\(moment\.Filename\)\)/,
+  );
+  assert.match(dashboard, /return sourceUrl;/);
   assert.match(photoCache, /mutation = mutation\.catch/);
+});
+
+test("photo galleries and viewers enforce each moment's child ownership", () => {
+  assert.match(
+    dashboard,
+    /const existingMoments = current\.moments\.filter\(moment => momentBelongsToChild\(moment, childId\)\)/,
+  );
+  assert.match(
+    dashboard,
+    /moments: dedupe\(\[\.\.\.existingMoments, \.\.\.newMoments\], 'DailyMomentId'\)/,
+  );
+  assert.match(
+    dashboard,
+    /return Boolean\(moment\?\.ChildID\) && String\(moment\.ChildID\) === String\(childId \|\| ''\)/,
+  );
+  assert.match(
+    dashboard,
+    /restored\.moments = \(restored\.moments \|\| \[\]\)\.filter\(moment => momentBelongsToChild\(moment, normalizedId\)\)/,
+  );
 });
 
 test("every phone view supports horizontal child switching", () => {

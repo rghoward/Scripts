@@ -1,0 +1,58 @@
+GNOME Calculator standalone runtime verification — 2026-11-29
+
+Installed: /Users/rhoward46/Applications/GNOME Calculator.app
+Previous Homebrew-dependent app retained: /Users/rhoward46/Desktop/my stuff/gnome-calculator-macos/backups/GNOME Calculator (Homebrew runtime).app
+Upstream: 51.1, commit d1a7676dfd93507b12fd5362439a386daa57a345
+Build source: /Users/rhoward46/Desktop/my stuff/gnome-calculator-macos/source-51.1-KssR61
+
+Native ARM64 application; all 83 bundled Mach-O files contain ARM64.
+Bundled 76 dependency libraries/modules, including GTK4, libadwaita,
+GtkSourceView, GMP, MPFR, MPC, GLib, libsoup, image loaders and TLS.
+Bundled resources include schemas, Adwaita icons, translations, font
+configuration, offline help, and the working CA trust bundle.
+
+Core upstream tests: 7/7 passed. Optional upstream GUI test: 1/1 passed
+with the previously documented exact GTK frame-warning workaround.
+Numerical engine source: 89 files byte-identical to original upstream.
+
+The full updated build.sh completed successfully. verify-standalone.py:
+- Audited all 83 Mach-O files: every non-system dylib reference
+  resolves inside the bundle; no Homebrew/MacPorts load commands remain.
+- Checked every symlink stays inside the bundle and is not dangling.
+- Moved a copy to a different directory and filename, containing spaces.
+- Applied an OS sandbox denying reads from /opt/homebrew, /opt/local,
+  /usr/local and the original app location; denied writes to the moved app.
+- Confirmed sandbox enforcement with a deliberately denied stat command.
+- Passed all 12 independent accuracy checks under that sandbox.
+- Loaded bundled SVG loader, icon theme, and GSettings schemas.
+- Rendered native GTK/GtkSourceView with Helvetica, Retina scale=2, dark=1.
+- Downloaded the ECB currency feed over certificate-verified HTTPS.
+- Checked loaded images: no package-manager runtime libraries loaded.
+- Verified strict/deep app signature before and after the read-only test.
+
+Homebrew is required only to build future releases. Installed runtime
+copies are independent of Homebrew upgrades, cleanup and removal.
+No Homebrew directories were renamed, removed or altered for testing.
+The app still requires macOS 26 and system frameworks/fonts, as expected.
+
+The CA file preserves the existing runtime's trust anchors, including
+locally trusted enterprise roots; no private keys are included. HTTPS
+certificate validation was kept enabled and tested successfully.
+
+Files: runtime-manifest.json and ThirdPartyNotices inside the app;
+logs/standalone-build.log, logs/standalone-test.log in this project.
+Known GTK frame-timing warning remains nonfatal in ordinary use and is
+recorded in test logs. This is not a mathematical failure.
+
+Installed application UI checked after replacement: native programming
+mode rendered correctly in dark mode at Retina resolution, and the
+previous 2+2 = 4 history entry was restored. The installed launcher also
+returned 61 for (2^256) mod 97 with Homebrew/MacPorts access denied.
+
+Final icon-isolation update: GtkSourceView icon search is restricted to
+the bundled icon directory. Full build, upstream tests, relocation and
+Homebrew-denied checks passed again. Certificate package receipt and
+formula metadata are included in ThirdPartyNotices.
+
+Final installed GUI process inspected with lsof: no open Homebrew or
+MacPorts files. Native interface and saved history verified again.

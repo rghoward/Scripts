@@ -1,0 +1,23 @@
+{
+  "query": "outdoor adventure",
+  "source": "local sample response",
+  "books_returned": 3,
+  "books_before_2000": 2,
+  "books": [
+    {
+      "title": "Into the Wild",
+      "author": "Jon Krakauer",
+      "first_publish_year": 1996
+    },
+    {
+      "title": "A Walk in the Woods",
+      "author": "Bill Bryson",
+      "first_publish_year": 1998
+    },
+    {
+      "title": "Wild",
+      "author": "Cheryl Strayed",
+      "first_publish_year": 2012
+    }
+  ]
+}

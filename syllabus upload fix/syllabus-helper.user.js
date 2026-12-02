@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Georgia Tech Syllabus Helper
 // @namespace    https://syllabus.gatech.edu/
-// @version      4.6.2
+// @version      4.6.5
 // @description  Replace the syllabus site with a course-grouped dashboard and simplify editing.
 // @match        https://syllabus.gatech.edu/user/*
 // @match        https://syllabus.gatech.edu/node/*/edit*
@@ -170,28 +170,46 @@
     document.body.append(link);
   }
 
-  function enhanceDashboard() {
-    const tables = [...document.querySelectorAll('.view-instructor-syllabi table')];
-    if (!tables.length || document.querySelector('#sth-dashboard')) return;
+  async function loadCourseTables(initialDoc, notify = () => {}) {
+    const selector = '.view-instructor-syllabi';
+    if (!initialDoc.querySelector(`${selector} .pager a[href]`)) return [...initialDoc.querySelectorAll(`${selector} table`)];
+    const first = new URL(location.href);
+    first.searchParams.delete('page');
+    first.searchParams.delete('sth_original');
+    first.searchParams.set('items_per_page', '100');
+    first.hash = '';
+    first.searchParams.sort();
+    const pending = [first.href], seen = new Set(), tables = [];
+    while (pending.length) {
+      const url = pending.shift();
+      if (seen.has(url)) continue;
+      seen.add(url);
+      notify(`Loading syllabus list page ${seen.size}…`);
+      const doc = await getDocument(url);
+      if (!doc.querySelector(selector)) throw new Error('Course lists not found; your login may have expired');
+      tables.push(...doc.querySelectorAll(`${selector} table`));
+      doc.querySelectorAll(`${selector} .pager a[rel="next"]`).forEach(link => {
+        const next = new URL(link.getAttribute('href'), url);
+        next.searchParams.set('items_per_page', '100');
+        next.hash = '';
+        next.searchParams.sort();
+        if (next.origin !== first.origin || next.pathname !== first.pathname) throw new Error('Unexpected course-list pagination link');
+        if (!seen.has(next.href)) pending.push(next.href);
+      });
+    }
+    return tables;
+  }
 
-    const courses = [];
-    const excludedIds = new Set(readStored('sthExcludedOfferings', []));
-    const groupOverrides = readStored('sthGroupOverrides', {});
-    const customGroups = readStored('sthCustomGroups', {});
-    const confirmedGroups = readStored('sthConfirmedGroups', {});
-    const queue = new Map();
-    const chosenFiles = new Map();
-    const activityLog = readStored('sthActivityLog', []);
-    const debugLog = [];
-    let safeMode = readStored('sthSafeMode', false);
-    let cancelRequested = false;
+  function parseCourseTables(tables) {
+    const courses = new Map();
     tables.forEach((table) => {
-      const heading = table.closest('.views-element-container')?.querySelector('h2')?.textContent || '';
+      const heading = (table.closest('.block-views')?.querySelector('h2') || table.closest('.views-element-container')?.querySelector('h2'))?.textContent || '';
       const published = /previously published/i.test(heading);
       [...table.tBodies].flatMap((body) => [...body.rows]).forEach((row) => {
         const edit = row.querySelector('a[href*="/node/"][href*="/edit"]');
         if (!edit) return;
-        const nodeId = edit.pathname.match(/\/node\/(\d+)\/edit/)?.[1];
+        const editUrl = new URL(edit.getAttribute('href'), location.origin);
+        const nodeId = editUrl.pathname.match(/\/node\/(\d+)\/edit/)?.[1];
         if (!nodeId) return;
         const cells = [...row.cells];
         const title = cells[0]?.textContent.trim() || `Syllabus ${nodeId}`;
@@ -204,10 +222,42 @@
         const section = cells[3]?.textContent.trim() || '';
         const crn = cells[1]?.textContent.trim() || '';
         const term = `${cells[4]?.textContent.trim() || ''} ${cells[5]?.textContent.trim() || ''}`.trim();
-        const view = row.querySelector('a[href*="/syllabi/"]')?.href || '#';
-        courses.push({ nodeId, title, course, prefix, rawCourse, baseNumber, isRecitation, isVip, section, crn, term, published, view, edit:edit.href });
+        const view = row.querySelector('a[href*="/syllabi/"]')?.getAttribute('href') || `/node/${nodeId}`;
+        const previous = courses.get(nodeId);
+        if (!previous || published) courses.set(nodeId, { nodeId, title, course, prefix, rawCourse, baseNumber, isRecitation, isVip, section, crn, term, published, view:new URL(view,location.origin).href, edit:editUrl.href });
       });
     });
+    return [...courses.values()];
+  }
+
+  async function enhanceDashboard() {
+    if (!document.querySelector('.view-instructor-syllabi') || document.querySelector('#sth-dashboard, #sth-dashboard-loading')) return;
+    const loading = document.createElement('div');
+    loading.id = 'sth-dashboard-loading';
+    loading.className = 'sth-panel';
+    loading.setAttribute('role', 'status');
+    loading.textContent = 'Loading all syllabus pages…';
+    document.body.prepend(loading);
+    let tables;
+    try { tables = await loadCourseTables(document, message => loading.textContent = message); }
+    catch (error) {
+      loading.textContent = `Could not load the complete dashboard: ${error.message}. Reload to retry; the original site remains available below.`;
+      return;
+    }
+    loading.remove();
+
+    const courses = parseCourseTables(tables);
+    const excludedIds = new Set(readStored('sthExcludedOfferings', []));
+    const groupOverrides = readStored('sthGroupOverrides', {});
+    const customGroups = readStored('sthCustomGroups', {});
+    const confirmedGroups = readStored('sthConfirmedGroups', {});
+    const queue = new Map();
+    const chosenFiles = new Map();
+    const activityLog = readStored('sthActivityLog', []);
+    const debugLog = [];
+    let safeMode = readStored('sthSafeMode', false);
+    let cancelRequested = false;
+
 
     // Migrate the old "excluded" behavior into visible standalone cards.
     courses.forEach(course=>{
@@ -275,7 +325,7 @@
     dashboard.querySelector('#sth-refresh').addEventListener('click',()=>refreshStatuses(false));
     dashboard.querySelector('#sth-health').addEventListener('click',()=>refreshStatuses(true));
     dashboard.querySelector('#sth-export').addEventListener('click',()=>downloadText('syllabus-activity.csv',activityCsv(),'text/csv'));
-    dashboard.querySelector('#sth-debug').addEventListener('click',()=>downloadText('syllabus-helper-debug.json',JSON.stringify({version:'4.0.0',generated:new Date().toISOString(),url:location.origin+location.pathname,events:debugLog,activity:activityLog.slice(-50)},null,2),'application/json'));
+    dashboard.querySelector('#sth-debug').addEventListener('click',()=>downloadText('syllabus-helper-debug.json',JSON.stringify({version:'4.6.5',generated:new Date().toISOString(),url:location.origin+location.pathname,events:debugLog,activity:activityLog.slice(-50)},null,2),'application/json'));
     dashboard.querySelector('#sth-settings').addEventListener('click',()=>downloadText('syllabus-helper-settings.json',JSON.stringify({excluded:[...excludedIds],groupOverrides,customGroups,confirmedGroups},null,2),'application/json'));
     dashboard.querySelector('#sth-settings-file').addEventListener('change',async(event)=>{
       try {
@@ -359,6 +409,22 @@
       termSection.append(creator);
     });
 
+    // Other tabs and restored browser-history pages can hold an older snapshot.
+    const syncConfirmations = () => {
+      Object.assign(confirmedGroups, readStored('sthConfirmedGroups', {}));
+      groups.forEach(group => {
+        if (!group.card || confirmedGroups[group.key] !== group.fingerprint) return;
+        group.confirmed = true;
+        group.card.querySelector('.sth-group-confirm')?.remove();
+        refreshGroupStatus(group, group.card);
+        group.card.sthUpdate?.();
+      });
+    };
+    window.addEventListener('storage', event => {
+      if (event.key === 'sthConfirmedGroups') syncConfirmations();
+    });
+    window.addEventListener('pageshow', syncConfirmations);
+
     dashboard.querySelector('#sth-dashboard-search').addEventListener('input', (event) => {
       const query = event.target.value.trim().toLowerCase();
       list.querySelectorAll('.sth-course').forEach((card) => card.hidden = !card.dataset.search.includes(query));
@@ -409,9 +475,12 @@
       uploadZone.addEventListener('drop',event=>setPdf(event.dataTransfer.files?.[0]));
       checks.forEach(c=>c.addEventListener('change', update));
       card.querySelector('.sth-confirm-group')?.addEventListener('click',()=>{
-        group.confirmed=true;
+        // Merge the current saved map before writing so a stale tab cannot
+        // erase groups confirmed elsewhere since this dashboard was opened.
+        Object.assign(confirmedGroups, readStored('sthConfirmedGroups', {}));
         confirmedGroups[group.key]=group.fingerprint;
         localStorage.setItem('sthConfirmedGroups',JSON.stringify(confirmedGroups));
+        group.confirmed=true;
         card.querySelector('.sth-group-confirm')?.remove();
         refreshGroupStatus(group,card);
         update();
@@ -731,7 +800,7 @@
     const editUrl = `/node/${nodeId}/edit`;
     notify('Loading the syllabus form…');
     let page = await getDocument(editUrl);
-    let form = getEditForm(page);
+    let form = getEditForm(page, nodeId);
     const actualChanged=form.querySelector('[name="changed"]')?.value || null;
     if (expectedChanged && actualChanged && expectedChanged!==actualChanged) throw new Error('This syllabus changed after the dashboard review; reload before replacing it');
     const existingRemove = form.querySelector('[data-drupal-selector="edit-field-upload-a-pdf-0-remove-button"]');
@@ -748,7 +817,7 @@
       notify('Removing the currently published PDF…');
       const removalData = formDataFrom(form, existingRemove);
       page = await postForDocument(editUrl, removalData);
-      form = getEditForm(page);
+      form = getEditForm(page, nodeId);
       if (!form.querySelector('input[type="file"][name^="files[field_upload_a_pdf"]')) {
         throw new Error('Could not remove existing PDF');
       }
@@ -757,11 +826,12 @@
     const fileField = form.querySelector('input[type="file"][name^="files[field_upload_a_pdf"]');
     if (!fileField) throw new Error('PDF field not found');
     notify(`Uploading ${file.name}…`);
-    const data = formDataFrom(form);
+    const save = form.querySelector('[data-drupal-selector="edit-submit"], #edit-submit');
+    if (!save?.name) throw new Error('Save button not found; the syllabus form may have changed');
+    const data = formDataFrom(form, save);
     data.set(fileField.name, file, file.name);
     const moderation = form.querySelector('[name="moderation_state[0][state]"]');
     if (moderation) data.set(moderation.name, 'published');
-    data.set('op', 'Save');
 
     const response = await fetchWithTimeout(new URL(form.getAttribute('action') || editUrl, location.origin), {
       method: 'POST', body: data, credentials: 'same-origin', redirect: 'follow'
@@ -770,32 +840,36 @@
     if (!response.ok) throw new Error(`Save failed (${response.status})`);
     const html = await response.text();
     const result = parseHtml(html);
-    const errors = [...result.querySelectorAll('[role="alert"], .messages--error')]
+    const errors = [...result.querySelectorAll('.messages--error, [data-drupal-message-type="error"], .alert-danger, .form-item--error-message')]
       .map((node) => node.textContent.trim()).filter(Boolean);
     if (errors.length) throw new Error(errors[0].replace(/\s+/g, ' ').slice(0, 180));
     if (/\/edit\/?$/.test(new URL(response.url).pathname) && result.querySelector('#node-syllabus-edit-form')) {
-      throw new Error('Site returned the edit form; check required fields');
+      const returnedForm = getEditForm(result, nodeId);
+      const invalidFields = [...returnedForm.querySelectorAll('[aria-invalid="true"], input.error, select.error, textarea.error')]
+        .map(control => [...returnedForm.querySelectorAll('label')].find(label => label.htmlFor === control.id)?.textContent.trim() || control.name)
+        .filter(Boolean);
+      throw new Error(`Site returned the edit form without saving${invalidFields.length ? `; check: ${[...new Set(invalidFields)].join(', ')}` : '; open Advanced to check the site’s validation messages'}`);
     }
     notify('Confirming the PDF and publication status…');
     const verification=await getDocument(editUrl);
-    const verificationForm=getEditForm(verification);
-    const state=verificationForm.querySelector('#edit-moderation-state-0-current')?.textContent || '';
+    const verificationForm=getEditForm(verification, nodeId);
+    const state=publicationState(verificationForm);
     const pdf=verificationForm.querySelector('.file--application-pdf a, a[type="application/pdf"]');
-    if (!/published/i.test(state) || !pdf) throw new Error('Saved, but publication could not be verified');
+    if (!/^published$/i.test(state) || !pdf) throw new Error(`Publication not verified: record ${nodeId}, current state ${state || 'unknown'}, PDF ${pdf ? 'attached' : 'missing'}`);
   }
 
   async function inspectOffering(nodeId, selectedFilename) {
     const doc=await getDocument(`/node/${nodeId}/edit`);
-    const form=getEditForm(doc);
+    const form=getEditForm(doc, nodeId);
     const link=form.querySelector('.file--application-pdf a, a[type="application/pdf"]');
     const currentFilename=link?.textContent.trim() || '';
     const changed=form.querySelector('[name="changed"]')?.value || null;
-    const state=form.querySelector('#edit-moderation-state-0-current')?.textContent || '';
-    return { currentFilename, changed, published:/published/i.test(state), sameFilename:Boolean(selectedFilename)&&currentFilename.toLowerCase()===selectedFilename.toLowerCase() };
+    const state=publicationState(form);
+    return { currentFilename, changed, published:/^published$/i.test(state), sameFilename:Boolean(selectedFilename)&&currentFilename.toLowerCase()===selectedFilename.toLowerCase() };
   }
 
   async function getDocument(url) {
-    const response = await fetchWithTimeout(url, { credentials: 'same-origin' });
+    const response = await fetchWithTimeout(url, { credentials: 'same-origin', cache: 'no-store' });
     if (!response.ok) throw new Error(`Could not load edit page (${response.status})`);
     return parseHtml(await response.text());
   }
@@ -818,9 +892,22 @@
     finally { clearTimeout(timer); }
   }
 
-  function getEditForm(doc) {
+  function publicationState(form) {
+    const current = form.querySelector('#edit-moderation-state-0-current')?.cloneNode(true);
+    current?.querySelectorAll('label').forEach(label => label.remove());
+    return current?.textContent.replace(/^\s*Current state\s*:?/i, '').replace(/\s+/g, ' ').trim() || '';
+  }
+
+  function getEditForm(doc, expectedNodeId = null) {
     const form = doc.querySelector('#node-syllabus-edit-form');
     if (!form) throw new Error('Edit form not found; your login may have expired');
+    if (expectedNodeId !== null) {
+      const action = new URL(form.getAttribute('action') || '', location.origin);
+      const actualNodeId = action.pathname.match(/^\/node\/(\d+)\/edit\/?$/)?.[1];
+      if (action.origin !== location.origin || actualNodeId !== String(expectedNodeId)) {
+        throw new Error(`Requested syllabus record ${expectedNodeId}, but the site returned ${actualNodeId || 'an unrecognized record'}; stopped to avoid changing or verifying the wrong syllabus`);
+      }
+    }
     return form;
   }
 
@@ -844,11 +931,11 @@
     const save = document.querySelector('#edit-submit');
     if (!form || !upload || !save || document.querySelector('#sth-edit-panel')) return;
 
-    const currentState = document.querySelector('#edit-moderation-state-0-current')?.textContent.replace(/Current state/i, '').trim() || 'Unknown';
+    const currentState = publicationState(form) || 'Unknown';
     const panel = document.createElement('section');
     panel.id = 'sth-edit-panel';
     panel.className = 'sth-panel sth-sticky';
-    panel.innerHTML = `<h2>Update syllabus</h2><p>Current status: <span class="sth-badge ${/published/i.test(currentState) ? 'sth-badge-published' : ''}">${escapeHtml(currentState)}</span></p><div class="sth-edit-grid"><div class="sth-card" id="sth-upload-card"><h3>1. Syllabus PDF</h3></div><div class="sth-card" id="sth-publish-card"><h3>2. Save and publish</h3><p>The course details below remain unchanged.</p></div></div>`;
+    panel.innerHTML = `<h2>Update syllabus</h2><p>Current status: <span class="sth-badge ${/^published$/i.test(currentState) ? 'sth-badge-published' : ''}">${escapeHtml(currentState)}</span></p><div class="sth-edit-grid"><div class="sth-card" id="sth-upload-card"><h3>1. Syllabus PDF</h3></div><div class="sth-card" id="sth-publish-card"><h3>2. Save and publish</h3><p>The course details below remain unchanged.</p></div></div>`;
     // Keep the enhanced controls inside Drupal's original form. Moving them
     // outside it would make the browser omit the PDF and moderation fields.
     form.prepend(panel);
@@ -858,7 +945,7 @@
     const actionButton = document.createElement('button');
     actionButton.type = 'button';
     actionButton.className = 'sth-button';
-    actionButton.textContent = /published/i.test(currentState) ? 'Save changes' : 'Save and publish';
+    actionButton.textContent = /^published$/i.test(currentState) ? 'Save changes' : 'Save and publish';
     actionButton.addEventListener('click', () => {
       const state = document.querySelector('#edit-moderation-state-0-state');
       if (state && [...state.options].some((o) => o.value === 'published')) state.value = 'published';

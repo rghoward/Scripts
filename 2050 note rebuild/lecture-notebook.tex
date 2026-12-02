@@ -1,0 +1,288 @@
+% Shared source for the student and instructor editions.
+\documentclass[11pt,landscape]{article}
+
+\usepackage[left=0.62in,right=0.62in,top=0.88in,bottom=0.62in,headheight=24pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+\newif\ifinstructor
+\ifdefined\InstructorEdition\instructortrue\else\instructorfalse\fi
+
+\definecolor{accent}{HTML}{1F6F78}
+\definecolor{paleaccent}{HTML}{E8F2F3}
+\definecolor{rulegray}{HTML}{B9C4C7}
+\definecolor{ink}{HTML}{1D2528}
+\color{ink}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\renewcommand{\arraystretch}{1.45}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=0.5em,topsep=0.25em}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.35em,topsep=0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{accent}{\textsc{Discrete Mathematics}} \;|\; 1.1 Propositional Logic}
+\rhead{\ifinstructor Instructor edition\else Student edition\fi}
+\cfoot{\textcolor{accent}{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+
+\newcommand{\lessonpage}[2]{\clearpage\vspace*{0.15em}{\Large\bfseries #1}\hfill\textcolor{accent}{\large #2}\par\vspace{0.35em}\textcolor{rulegray}{\rule{\textwidth}{0.55pt}}\vspace{0.55em}}
+\newcommand{\writein}[1][1.35in]{\par\vspace{0.25em}\textcolor{rulegray}{\rule{\textwidth}{0.45pt}}\par\vspace{#1}}
+\newcommand{\smallwritein}[1][0.75in]{\par\vspace{0.15em}\textcolor{rulegray}{\rule{\linewidth}{0.45pt}}\par\vspace{#1}}
+\newcommand{\instructornote}[1]{\ifinstructor\par\vspace{0.35em}\noindent\colorbox{paleaccent}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textcolor{accent}{\textbf{Teaching note.}} #1}}\par\fi}
+\newcommand{\answer}[1]{\ifinstructor\textcolor{accent}{\textbf{#1}}\else\strut\fi}
+\newcommand{\fieldanswer}[2]{\ifinstructor\textcolor{accent}{#2}\else\underline{\hspace{#1}}\fi}
+\newcommand{\response}[2][0.65in]{\ifinstructor\par\vspace{0.15em}\textcolor{accent}{\textbf{#2}}\par\vspace{0.2em}\else\smallwritein[#1]\fi}
+\newcommand{\truthblank}{\rule{2.1em}{0.4pt}}
+
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{1.0in}
+{\color{accent}\rule{2.4in}{2pt}}\par\vspace{0.35in}
+{\fontsize{34}{39}\selectfont\bfseries Propositional Logic}\par
+\vspace{0.18in}
+{\Large Lecture notebook \quad 1.1}\par
+\vfill
+\begin{tabular}{@{}ll}
+Name: & \rule{3.2in}{0.45pt}\\[1.1em]
+Date: & \rule{3.2in}{0.45pt}
+\end{tabular}
+\vfill
+\textcolor{accent}{\large A notebook for thinking, writing, and testing ideas.}
+
+\lessonpage{What will we learn?}{Road map}
+By the end of this lesson, you should be able to:
+\begin{enumerate}
+  \item decide whether an English sentence is a proposition;
+  \item name propositions with variables such as $p$ and $q$;
+  \item form and read $\neg p$, $p\land q$, $p\lor q$, and $p\oplus q$;
+  \item use a truth table to determine a compound statement's truth value; and
+  \item translate a short English statement into propositional logic.
+\end{enumerate}
+\vfill
+\textbf{Question to carry through the lesson:}\quad What information does a logical symbol preserve, and what information does it discard?
+\writein[1.25in]
+\instructornote{Invite students to notice that logic cares about truth structure, not whether a sentence is exciting, plausible, or polite.}
+
+\lessonpage{Propositions}{A precise starting point}
+\textbf{Definition.} A \emph{proposition} is a declarative sentence that is either \emph{true} or \emph{false}, but not both.
+
+\vspace{0.35in}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\textbf{It counts as a proposition when \ldots} & \textbf{It does not count when \ldots}\\
+it declares something with one definite truth value. & it is a question, command, exclamation, or has unspecified variables.\\[1.8em]
+Example: ``$17$ is prime.'' & Example: ``Please explain your proof.''
+\end{tabularx}
+\vfill
+\textbf{Your criterion, in your own words:}
+\writein[1.3in]
+\instructornote{A declarative sentence can be false and still be a proposition. The key distinction is having a determinate truth value.}
+
+\lessonpage{Is it a proposition?}{Classify before calculating}
+For each sentence, mark \emph{proposition} or \emph{not a proposition}. If it is a proposition, record its truth value.
+
+\begin{tabularx}{\textwidth}{@{}r X c c@{}}
+\toprule
+& Sentence & Proposition? & Truth value?\\
+\midrule
+1 & $5^2=25$ & \answer{Yes} & \answer{T}\\
+2 & At 9:00 a.m., the daemon is running. & \answer{Yes} & \answer{depends on the system state at 9:00 a.m.}\\
+3 & Does this algorithm terminate? & \answer{No} & \\
+4 & The set of even integers is finite. & \answer{Yes} & \answer{F}\\
+5 & $n+2=11$ & \answer{No} & \\
+6 & Compile this program! & \answer{No} & \\
+7 & Hoots has reached the citadel. & \answer{Yes} & \answer{depends on the story/world}\\
+8 & $2$ is an odd prime. & \answer{Yes} & \answer{F}\\
+\bottomrule
+\end{tabularx}
+\vfill
+\textbf{Why are items 5 and 6 different from items 1 and 8?}
+\writein[0.9in]
+\instructornote{The intended answer is that a free variable leaves the truth value unsettled. Students may supply a value for $n$; stress that this changes the statement into an instance.}
+
+\lessonpage{Propositional variables}{Give statements short names}
+We use lower-case letters such as $p,q,r,s$ to denote propositions.
+
+\vspace{0.25in}
+If $p$ means ``The compiler issued a warning,'' then $p$ is a compact label for the entire statement. It is \emph{not} a numerical variable.
+
+\vfill
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\textbf{Choose a variable for each statement.} & \textbf{Write the dictionary.}\\
+``The determinant is zero.'' & $\fieldanswer{0.6in}{p}\;\text{ means }\fieldanswer{3.2in}{\text{The determinant is zero.}}$\\[2em]
+``The test suite passes.'' & $\fieldanswer{0.6in}{q}\;\text{ means }\fieldanswer{3.2in}{\text{The test suite passes.}}$\\[2em]
+``The Knights of Crail are ready.'' & $\fieldanswer{0.6in}{r}\;\text{ means }\fieldanswer{3.2in}{\text{The Knights of Crail are ready.}}$
+\end{tabularx}
+\vfill
+\instructornote{Conventional variables are lower case. Capital letters are commonly reserved later for propositional functions. Any sensible lower-case variable assignment is valid if the dictionary is clear.}
+
+\lessonpage{Negation}{Reverse the truth value}
+Let $p$ be a proposition. The \emph{negation} of $p$ is written $\neg p$ and read:
+\[\neg p\qquad\text{``It is not the case that $p$.''}\]
+Negation switches true and false. It does not merely add the word ``not'' in a grammatically awkward place.
+
+\vfill
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\textbf{Statement} & \textbf{Its negation}\\
+$p$: The server passed every test. & $\neg p$: \answer{The server did not pass every test.}\\[2em]
+$p$: The matrix is invertible. & $\neg p$: \answer{The matrix is not invertible.}\\[2em]
+$p$: Angus has found the star map. & $\neg p$: \answer{Angus has not found the star map.}
+\end{tabularx}
+\vfill
+\textbf{Write one original proposition and its negation.}
+\response[0.75in]{Sample: $p$: ``The graph is bipartite.'' \quad $\neg p$: ``The graph is not bipartite.''}
+\instructornote{Ask: can both $p$ and $\neg p$ be true? Can both be false? Use this to preview the two-row truth table.}
+
+\lessonpage{Truth values and a first truth table}{A complete case check}
+A proposition has one of two truth values: \textbf{true} ($T$) or \textbf{false} ($F$).
+
+\vspace{0.35in}
+\begin{center}
+\begin{tabular}{c|c}
+$p$ & $\neg p$\\\hline
+$T$ & \answer{$F$}\\
+$F$ & \answer{$T$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Procedure for a truth table}
+\begin{enumerate}
+  \item list every possible truth-value assignment to the variables;
+  \item make a column for each needed intermediate expression;
+  \item evaluate each row carefully.
+\end{enumerate}
+\instructornote{Truth tables are exhaustive: the rows represent every possible case, not a sample of cases.}
+
+\lessonpage{Conjunction: $p\land q$}{Both must hold}
+The \emph{conjunction} $p\land q$ means ``$p$ and $q$.'' It is true exactly when \emph{both} component propositions are true.
+
+\vspace{0.2in}
+\begin{center}
+\begin{tabular}{c c|c}
+$p$ & $q$ & $p\land q$\\\hline
+$T$ & $T$ & \answer{$T$}\\
+$T$ & $F$ & \answer{$F$}\\
+$F$ & $T$ & \answer{$F$}\\
+$F$ & $F$ & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Everyday reading.}\quad ``I packed a calculator \emph{and} charged my tablet.'' When is the full statement true?
+\response[0.85in]{It is true only when I packed a calculator and I charged my tablet.}
+\instructornote{A useful misconception check: ``and'' does not require a time order. It joins truth conditions.}
+
+\lessonpage{Disjunction: $p\lor q$}{At least one holds}
+The \emph{disjunction} $p\lor q$ means ``$p$ or $q$.'' In propositional logic, this is the \emph{inclusive or}: it is true when $p$, $q$, or both are true.
+
+\vspace{0.2in}
+\begin{center}
+\begin{tabular}{c c|c}
+$p$ & $q$ & $p\lor q$\\\hline
+$T$ & $T$ & \answer{$T$}\\
+$T$ & $F$ & \answer{$T$}\\
+$F$ & $T$ & \answer{$T$}\\
+$F$ & $F$ & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Compare ordinary language.}\quad Does ``a proof uses induction or contradiction'' always mean inclusive or? Explain a context where it does and one where it does not.
+\response[0.85in]{It is inclusive when a proof uses both techniques. It is exclusive when an assignment requires choosing exactly one proof method.}
+\instructornote{Students often import conversational exclusivity. State the convention each time: $\lor$ is inclusive unless a problem says otherwise.}
+
+\lessonpage{Build compound statements}{Read symbols with a dictionary}
+Let $p$ be ``A student submitted the assignment before midnight'' and let $q$ be ``The autograder accepts the submission.''
+
+\vspace{0.3in}
+\begin{enumerate}
+  \item Write $p\lor q$ in English.\response[0.55in]{A student submitted the assignment before midnight or the autograder accepts the submission.}
+  \item Write $\neg p\land q$ in English.\response[0.55in]{A student did not submit the assignment before midnight and the autograder accepts the submission.}
+  \item Which word or phrase determines the outermost operation in part 2?\response[0.4in]{The outermost operation is conjunction.}
+\end{enumerate}
+\ifinstructor\vspace{1.4in}\else\vfill\fi
+\instructornote{Have students circle the outermost connective before translating. This reduces errors in longer formulas.}
+
+\lessonpage{Translate English into symbols}{Make the dictionary first}
+\textbf{Method:} identify atomic propositions, name them, then use the connective that matches the statement's truth conditions.
+
+\vspace{0.2in}
+\begin{enumerate}
+\item ``The matrix is square and its determinant is nonzero.''
+\begin{itemize}
+  \item Let $p$: \fieldanswer{3.1in}{\text{The matrix is square.}} \qquad Let $q$: \fieldanswer{3.1in}{\text{Its determinant is nonzero.}}
+  \item Symbolic form: \fieldanswer{2.5in}{$p\land q$}
+\end{itemize}
+\item ``The build succeeded or the test suite was skipped.''
+\begin{itemize}
+  \item Let $p$: \fieldanswer{3.1in}{\text{The build succeeded.}} \qquad Let $q$: \fieldanswer{3.1in}{\text{The test suite was skipped.}}
+  \item Symbolic form: \fieldanswer{2.5in}{$p\lor q$}
+\end{itemize}
+\end{enumerate}
+\vfill
+\instructornote{Avoid evaluating the statements. Translation is about form; the real-world truth values are irrelevant here.}
+
+\lessonpage{Exclusive or: $p\oplus q$}{Exactly one, not both}
+The \emph{exclusive or} $p\oplus q$ is true exactly when one of $p$ and $q$ is true.
+
+\vspace{0.15in}
+\begin{center}
+\begin{tabular}{c c|c}
+$p$ & $q$ & $p\oplus q$\\\hline
+$T$ & $T$ & \answer{$F$}\\
+$T$ & $F$ & \answer{$T$}\\
+$F$ & $T$ & \answer{$T$}\\
+$F$ & $F$ & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Connection.}\quad $p\oplus q\equiv(p\lor q)\land\neg(p\land q)$.
+\writein[0.65in]
+\instructornote{The connective $\oplus$ encodes exactly-one. It differs from $\lor$ only in the row where both propositions are true.}
+
+\lessonpage{XOR in context}{A choice with two alternatives}
+Let $n$ be an integer. Let $p$ be ``$n$ is even'' and $q$ be ``$n$ is odd.''
+
+\vspace{0.2in}
+\begin{enumerate}
+  \item Write $p\oplus q$ in English.\response[0.5in]{$n$ is even or $n$ is odd, but not both.}
+  \item Why is ``A bit is $0$ or it is $1$'' naturally read as exclusive or?\response[0.75in]{A single bit has exactly one of the two binary values.}
+  \item Give an example where $\lor$ is the better model than $\oplus$.\response[0.55in]{A repository contains documentation or automated tests; it may contain both.}
+\end{enumerate}
+\vfill
+\instructornote{Ask students to articulate why a choice is exclusive instead of assuming every use of the word ``or'' means XOR.}
+
+\lessonpage{Practice: reason from a truth table}{Show your structure}
+Complete the final column.
+
+\vspace{0.15in}
+\begin{center}
+\begin{tabular}{c c|c|c|c}
+$p$ & $q$ & $\neg p$ & $p\lor q$ & $(p\lor q)\land\neg p$\\\hline
+$T$ & $T$ & $F$ & $T$ & \answer{$F$}\\
+$T$ & $F$ & $F$ & $T$ & \answer{$F$}\\
+$F$ & $T$ & $T$ & $T$ & \answer{$T$}\\
+$F$ & $F$ & $T$ & $F$ & \answer{$F$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{In words, when is $(p\lor q)\land\neg p$ true?}
+\response[0.85in]{It is true exactly when $p$ is false and $q$ is true.}
+\instructornote{It is true exactly when $p$ is false and $q$ is true. This page reinforces the use of intermediate columns.}
+
+\lessonpage{Exit ticket}{One final check}
+\begin{enumerate}
+  \item Is ``Close the door'' a proposition? Why or why not?\ifinstructor\par\textcolor{accent}{\textbf{No; it is a command.}}\fi
+  \item Let $p$: ``The graph is connected'' and $q$: ``The graph contains a cycle.'' Translate ``The graph is connected, but it contains no cycle.''\ifinstructor\par\textcolor{accent}{\textbf{$p\land\neg q$}}\fi
+  \item In one sentence, distinguish $p\lor q$ from $p\oplus q$.\ifinstructor\par\textcolor{accent}{\textbf{Inclusive or permits both; exclusive or does not.}}\fi
+\end{enumerate}
+\ifinstructor\writein[0.6in]\else\writein[2.0in]\fi
+\instructornote{Collect a photo or quick written response if you need a formative check before implications in the next lecture.}
+
+\end{document}

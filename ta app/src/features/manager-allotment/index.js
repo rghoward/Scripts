@@ -6,68 +6,86 @@
     const bannerBase = 'https://registration.banner.gatech.edu/StudentRegistrationSsb';
     const managerLink = document.querySelector('#page-navigation a[href^="/admin/manager"]');
     const menuItem = managerLink?.closest('li');
-    if (!menuItem || document.getElementById('tm-ta-allotment')) return;
+    const nativePage = document.querySelector('main');
+    if (!menuItem || !nativePage || document.getElementById('tm-ta-allotment')) return;
+    const nativeFooter = document.getElementById('contentinfo');
+    const nativeHeader = document.getElementById('gt-header');
+
+    const workspaceHash = '#tm-ta-allotment';
+    let returnUrl = location.pathname + location.search;
+    let returnScroll = window.scrollY;
 
     const entry = document.createElement('li');
     entry.className = 'leaf main-menu-link-360';
     const trigger = document.createElement('a');
-    trigger.href = '#tm-ta-allotment';
+    trigger.href = workspaceHash;
     trigger.textContent = 'TA Allotment';
-    trigger.setAttribute('aria-haspopup', 'dialog');
     entry.append(trigger);
     menuItem.after(entry);
 
-    const dialog = document.createElement('dialog');
-    dialog.id = 'tm-ta-allotment';
-    dialog.setAttribute('aria-labelledby', 'tm-ta-allotment-title');
-    dialog.innerHTML = `
+    const workspace = document.createElement('main');
+    workspace.id = 'tm-ta-allotment';
+    workspace.hidden = true;
+    workspace.setAttribute('aria-labelledby', 'tm-ta-allotment-title');
+    workspace.innerHTML = `
         <header>
-            <div><h2 id="tm-ta-allotment-title">TA Allotment</h2>
+            <div><h1 id="tm-ta-allotment-title" tabindex="-1">TA Allotment</h1>
             <p>Saved TA capacity by course · Banner estimates</p></div>
-            <button type="button" data-close>Close</button>
+            <button type="button" data-return>Back to TA App</button>
         </header>
-        <div class="tm-allotment-controls">
-            <label>Semester <select disabled></select></label>
-            <label>Find a course <input type="search" placeholder="Course code or title" disabled></label>
-            <label>Show
-                <select data-course-filter disabled>
-                    <option value="all">All courses</option>
-                    <option value="increase">Needs more TAs</option>
-                    <option value="review">Needs review</option>
-                </select>
-            </label>
-            <button type="button" data-refresh>Refresh</button>
-            <button type="button" data-move-zero disabled>Move zero-allotment courses</button>
-        </div>
-        <p role="status" data-category-status hidden></p>
-        <div class="tm-allotment-tabs" role="tablist" aria-label="SCI teaching status">
-            <button type="button" role="tab" id="tm-allotment-current" aria-selected="true"
-                aria-controls="tm-allotment-courses">Currently taught by SCI</button>
-            <button type="button" role="tab" id="tm-allotment-inactive" aria-selected="false"
-                aria-controls="tm-allotment-courses" tabindex="-1">Not currently taught by SCI</button>
-        </div>
-        <p role="status" data-enrollment-status hidden></p>
-        <div id="tm-allotment-courses" role="tabpanel" aria-labelledby="tm-allotment-current"
-            class="tm-allotment-scroll" tabindex="0">
-            <p role="status" data-course-status></p>
-            <details class="tm-allotment-estimate-note">
-                <summary>How enrollment estimates are calculated</summary>
-                <p>Estimates use current Banner enrollment from assigned sections marked for allotment and show full staffing.
-                Paid slots round up at one per 30 students. For UTA-only staffing, unpaid slots can bring
-                the total up to one per 20 students, rounded down. CS 2050 uses the UTA-only scenario.
-                Courses without a confirmed staffing model show both scenarios.</p>
-            </details>
-            <section class="tm-allotment-mapping" aria-label="Banner section mapping" hidden></section>
-            <table hidden>
-                <thead><tr>
-                    <th scope="col">Course</th>
-                    <th scope="col">Saved allotment</th>
-                    <th scope="col">Estimated allotment</th>
-                    <th scope="col">Enrolled by CRN</th>
-                    <th scope="col">Instructors</th>
-                </tr></thead>
-                <tbody></tbody>
-            </table>
+        <div class="tm-allotment-workspace">
+            <aside class="tm-allotment-sidebar" aria-label="Course filters">
+                <div class="tm-allotment-controls">
+                    <label>Semester <select disabled></select></label>
+                    <label>Find a course <input type="search" placeholder="Course code or title" disabled></label>
+                    <label>Show
+                        <select data-course-filter disabled>
+                            <option value="all">All courses</option>
+                            <option value="increase">Needs more TAs</option>
+                            <option value="review">Needs review</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="tm-allotment-tabs" role="tablist" aria-label="SCI teaching status">
+                    <button type="button" role="tab" id="tm-allotment-current" aria-selected="true"
+                        aria-controls="tm-allotment-courses">Currently taught by SCI</button>
+                    <button type="button" role="tab" id="tm-allotment-inactive" aria-selected="false"
+                        aria-controls="tm-allotment-courses" tabindex="-1">Not currently taught by SCI</button>
+                </div>
+                <button type="button" data-move-zero disabled>Move zero-allotment courses</button>
+                <p role="status" data-category-status hidden></p>
+                <details class="tm-allotment-estimate-note">
+                    <summary>How estimates are calculated</summary>
+                    <p>Estimates use current Banner enrollment from assigned sections marked for allotment and show full staffing.
+                    Paid slots round up at one per 30 students. For UTA-only staffing, unpaid slots can bring
+                    the total up to one per 20 students, rounded down. CS 2050 uses the UTA-only scenario.
+                    Courses without a confirmed staffing model show both scenarios.</p>
+                </details>
+            </aside>
+            <div id="tm-allotment-courses" role="tabpanel" aria-labelledby="tm-allotment-current">
+                <div class="tm-allotment-list-header">
+                    <div><h3 data-course-list-title>Currently taught by SCI</h3><p role="status" data-course-status></p></div>
+                    <button type="button" data-refresh>Refresh</button>
+                </div>
+                <p role="status" data-enrollment-status hidden></p>
+                <div class="tm-allotment-scroll" tabindex="0" role="region" aria-label="Course comparison">
+                    <table hidden>
+                        <thead><tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Saved</th>
+                            <th scope="col">Estimate</th>
+                            <th scope="col">Enrolled</th>
+                            <th scope="col">Status</th>
+                        </tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <aside class="tm-allotment-inspector" aria-labelledby="tm-allotment-details-title">
+                <h3 id="tm-allotment-details-title" tabindex="-1">Course details</h3>
+                <div data-course-details></div>
+                <section class="tm-allotment-mapping" aria-label="Banner section mapping" hidden></section>
+            </aside>
         </div>
         <template data-allotment-editor>
             <form class="tm-allotment-edit" hidden>
@@ -81,30 +99,35 @@
             <p role="status" data-allotment-status hidden></p>
         </template>
     `;
-    document.body.append(dialog);
+    nativePage.after(workspace);
     addStyles();
 
-    const semesterSelect = dialog.querySelector('select');
-    const search = dialog.querySelector('input');
-    const courseFilter = dialog.querySelector('[data-course-filter]');
-    const refresh = dialog.querySelector('[data-refresh]');
-    const moveZero = dialog.querySelector('[data-move-zero]');
-    const status = dialog.querySelector('[data-course-status]');
-    const categoryStatus = dialog.querySelector('[data-category-status]');
-    const enrollmentStatus = dialog.querySelector('[data-enrollment-status]');
-    const table = dialog.querySelector('table');
+    const semesterSelect = workspace.querySelector('select');
+    const search = workspace.querySelector('input');
+    const courseFilter = workspace.querySelector('[data-course-filter]');
+    const refresh = workspace.querySelector('[data-refresh]');
+    const moveZero = workspace.querySelector('[data-move-zero]');
+    const status = workspace.querySelector('[data-course-status]');
+    const categoryStatus = workspace.querySelector('[data-category-status]');
+    const enrollmentStatus = workspace.querySelector('[data-enrollment-status]');
+    const table = workspace.querySelector('table');
     const tbody = table.querySelector('tbody');
-    const coursePanel = dialog.querySelector('[role="tabpanel"]');
-    const mappingPanel = dialog.querySelector('.tm-allotment-mapping');
-    const editorTemplate = dialog.querySelector('[data-allotment-editor]').content;
+    const coursePanel = workspace.querySelector('[role="tabpanel"]');
+    const courseListTitle = workspace.querySelector('[data-course-list-title]');
+    const courseScroll = workspace.querySelector('.tm-allotment-scroll');
+    const courseDetails = workspace.querySelector('[data-course-details]');
+    const inspector = workspace.querySelector('.tm-allotment-inspector');
+    const mappingPanel = workspace.querySelector('.tm-allotment-mapping');
+    const editorTemplate = workspace.querySelector('[data-allotment-editor]').content;
     const allotmentEditor = editorTemplate.querySelector('form').cloneNode(true);
     const allotmentStatus = editorTemplate.querySelector('[data-allotment-status]').cloneNode(true);
     const allotmentInput = allotmentEditor.elements.namedItem('allotment');
-    const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+    const tabs = [...workspace.querySelectorAll('[role="tab"]')];
     const pageTerm = document.querySelector('form[name="semester"] #semester_name')?.value;
     let terms = [];
     let courses = [];
     const bannerSections = new Map();
+    const bannerErrors = new Map();
     const categoryStorageKey = 'gt-ta-toolkit:allotment:not-currently-taught-by-sci';
     const mappingStorageKey = 'gt-ta-toolkit:allotment:section-mappings';
     const excludedSection = '@excluded';
@@ -114,17 +137,36 @@
     let enrollmentLoading = false;
     let automaticEnrollmentStarted = false;
     let showInactive = false;
+    let selectedCourse = null;
     let allotmentDraft = null;
     let allotmentFeedbackCourse = null;
     let allotmentSaving = false;
 
+    const workspaceTitle = workspace.querySelector('h1');
+    const originalTitle = document.title;
+    const nativePageWasHidden = nativePage.hidden;
     trigger.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        dialog.showModal();
-        maybeLoadEnrollment();
+        if (location.hash === workspaceHash) return;
+        returnUrl = location.href;
+        history.pushState({ ...history.state, taAllotmentReturn: returnUrl }, '', workspaceHash);
+        syncWorkspacePage();
     });
-    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => trigger.focus());
+    window.addEventListener('hashchange', event => {
+        if (new URL(event.newURL).hash === workspaceHash && new URL(event.oldURL).hash !== workspaceHash) {
+            returnUrl = event.oldURL;
+        }
+        syncWorkspacePage();
+    });
+    workspace.querySelector('[data-return]').addEventListener('click', () => {
+        if (history.state?.taAllotmentReturn) {
+            history.back();
+        } else {
+            history.replaceState(history.state, '', returnUrl);
+            syncWorkspacePage();
+        }
+    });
     semesterSelect.addEventListener('change', loadCourses);
     search.addEventListener('input', renderCourses);
     courseFilter.addEventListener('change', renderCourses);
@@ -145,10 +187,33 @@
             tabs[next].focus();
         });
     });
+    syncWorkspacePage();
     loadTerms();
 
+    function syncWorkspacePage() {
+        const active = location.hash === workspaceHash;
+        if (active === !workspace.hidden) return;
+        if (active) returnScroll = window.scrollY;
+        workspace.hidden = !active;
+        nativePage.hidden = active || nativePageWasHidden;
+        nativePage.classList.toggle('tm-allotment-native-hidden', active);
+        nativeFooter?.classList.toggle('tm-allotment-native-hidden', active);
+        nativeHeader?.classList.toggle('tm-allotment-compact-header', active);
+        document.title = active ? 'TA Allotment | TA Hiring Toolkit' : originalTitle;
+        if (active) {
+            trigger.setAttribute('aria-current', 'page');
+            window.scrollTo(0, 0);
+            workspaceTitle.focus({ preventScroll: true });
+            maybeLoadEnrollment();
+        } else {
+            trigger.removeAttribute('aria-current');
+            trigger.focus({ preventScroll: true });
+            window.scrollTo(0, returnScroll);
+        }
+    }
+
     function maybeLoadEnrollment() {
-        if (!dialog.open || search.disabled || automaticEnrollmentStarted) return;
+        if (workspace.hidden || search.disabled || automaticEnrollmentStarted) return;
         automaticEnrollmentStarted = true;
         loadEnrollment(currentCourseCodes(), { automatic: true });
     }
@@ -160,6 +225,7 @@
             tab.tabIndex = position === index ? 0 : -1;
         });
         coursePanel.setAttribute('aria-labelledby', tabs[index].id);
+        courseListTitle.textContent = tabs[index].textContent;
         if (!search.disabled) renderCourses();
     }
 
@@ -222,9 +288,12 @@
         mappingPanel.hidden = true;
         mappingPanel.replaceChildren();
         bannerSections.clear();
+        bannerErrors.clear();
         table.hidden = true;
         tbody.replaceChildren();
         courses = [];
+        selectedCourse = null;
+        courseDetails.textContent = 'Loading course details…';
         const term = terms.find(item => item.url === semesterSelect.value);
         status.textContent = `Loading saved allotments for ${term.name}…`;
         try {
@@ -234,6 +303,7 @@
             courseFilter.disabled = false;
             renderCourses();
         } catch (error) {
+            courseDetails.textContent = 'Course details unavailable.';
             status.textContent = `Could not load saved allotments for ${term.name}. ${error.message}`;
         } finally {
             semesterSelect.disabled = false;
@@ -412,19 +482,29 @@
             const bannerTerm = await selectBannerTerm(term.name);
             for (const [index, code] of pending.entries()) {
                 const progress = `Checking ${code} (${index + 1} of ${pending.length})`;
-                const sections = await getBannerSections(bannerTerm, code, progress);
-                bannerSections.set(code, sections);
+                try {
+                    const sections = await getBannerSections(bannerTerm, code, progress);
+                    bannerSections.set(code, sections);
+                    bannerErrors.delete(code);
+                } catch (error) {
+                    bannerSections.delete(code);
+                    bannerErrors.set(code, error.message);
+                }
                 renderCourses();
             }
-            enrollmentStatus.textContent = `${term.name} · Checked ${pending.length} ${pending.length === 1 ? 'course code' : 'course codes'} in Banner, all campuses. Waitlists excluded.`;
-            if (!automatic && mappingPanel.hidden) {
-                const review = pending.find(code => {
+            const failed = pending.filter(code => bannerErrors.has(code)).length;
+            const checked = pending.length - failed;
+            enrollmentStatus.textContent = `${term.name} · Checked ${checked} of ${pending.length} course codes in Banner.`;
+            if (failed) enrollmentStatus.textContent += ` ${failed} failed. Retry from the course list or details.`;
+            if (!automatic && !workspace.hidden && mappingPanel.hidden) {
+                const code = selectedCourse && catalogCode(selectedCourse.name);
+                if (pending.includes(code)) {
                     const group = getSectionGroup(code);
-                    return group.sections.some(section => !effectiveSectionChoice(group, section));
-                });
-                if (review) openSectionMapping(review, pending.length === 1);
+                    if (group.sections.some(section => !effectiveSectionChoice(group, section))) openSectionMapping(code);
+                }
             }
         } catch (error) {
+            for (const code of pending) bannerErrors.set(code, error.message);
             enrollmentStatus.textContent = `Banner enrollment unavailable. ${error.message}`;
         } finally {
             enrollmentLoading = false;
@@ -484,15 +564,17 @@
             const step = `Loading ${code} sections starting at row ${offset + 1}`;
             enrollmentStatus.textContent = `${progress} · row ${offset + 1}…`;
             const path = `/ssb/searchResults/searchResults?${query}`;
-            let body;
+            const body = await bannerRequest(path, { step });
+            let result;
             try {
-                body = await bannerRequest(path, { step });
-            } catch (error) {
-                if (error.name !== 'TimeoutError') throw error;
-                enrollmentStatus.textContent = `${step} timed out. Retrying once…`;
-                body = await bannerRequest(path, { step });
+                result = JSON.parse(body);
+            } catch {
+                const html = /^\s*</.test(body);
+                throw new Error(`${step}: Banner returned ${html ? 'a web page' : 'unreadable data'} instead of class results.`);
             }
-            const result = JSON.parse(body);
+            if (!result || typeof result !== 'object') {
+                throw new Error(`${step}: Banner returned an unexpected response.`);
+            }
             // Banner can reuse a previous search's criteria within the same browser session.
             const otherCourse = Array.isArray(result.data) &&
                 result.data.find(row => row.subject !== subject || catalogCode(row.subjectCourse) !== code);
@@ -527,7 +609,7 @@
             for (const row of rows) {
                 const { courseReferenceNumber: crn } = row;
                 if (row.term !== term || !/^\d+$/.test(crn) || seen.has(crn)) {
-                    throw new Error('Banner returned an invalid or duplicate CRN.');
+                    throw new Error(`${step}: Banner returned a section from another term or an invalid or duplicate CRN.`);
                 }
                 seen.add(crn);
                 yield row;
@@ -540,8 +622,28 @@
         return `${10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000}${Date.now()}`;
     }
 
-    function bannerRequest(path, { form, step }) {
+    async function bannerRequest(path, options) {
+        try {
+            return await sendBannerRequest(path, options);
+        } catch (error) {
+            if (!error.retryable) throw error;
+            enrollmentStatus.textContent = `${error.message} Retrying once…`;
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            return sendBannerRequest(path, options);
+        }
+    }
+
+    function sendBannerRequest(path, { form, step }) {
         return new Promise((resolve, reject) => {
+            function fail(message, retryable = false) {
+                const error = new Error(`${step}: ${message}`);
+                error.retryable = retryable;
+                reject(error);
+            }
+            if (typeof GM_xmlhttpRequest !== 'function') {
+                fail('Tampermonkey’s Banner request API is unavailable.');
+                return;
+            }
             GM_xmlhttpRequest({
                 method: form ? 'POST' : 'GET',
                 url: bannerBase + path,
@@ -550,14 +652,11 @@
                 timeout: 25000,
                 onload(response) {
                     if (response.status >= 200 && response.status < 300) resolve(response.responseText);
-                    else reject(new Error(`${step} failed (HTTP ${response.status}).`));
+                    else if (response.status === 429) fail('Banner is limiting requests (HTTP 429).');
+                    else fail(`Banner returned HTTP ${response.status}.`, [408, 502, 503, 504].includes(response.status));
                 },
-                onerror: () => reject(new Error('Check the Banner connection and Tampermonkey permissions.')),
-                ontimeout() {
-                    const error = new Error(`${step} timed out after 25 seconds.`);
-                    error.name = 'TimeoutError';
-                    reject(error);
-                }
+                onerror: () => fail('Could not reach Banner. Check the connection and Tampermonkey permissions.', true),
+                ontimeout: () => fail('Banner timed out after 25 seconds.', true)
             });
         });
     }
@@ -597,7 +696,6 @@
 
     function addCourseCategory(cell, course) {
         const key = courseCategoryKey(course);
-        cell.textContent = course.name;
         const label = document.createElement('label');
         label.className = 'tm-allotment-category-toggle';
         const checkbox = document.createElement('input');
@@ -616,7 +714,7 @@
                 return;
             }
             renderCourses();
-            tabs[showInactive ? 1 : 0].focus();
+            tabs[showInactive ? 1 : 0].focus({ preventScroll: true });
         });
     }
 
@@ -731,7 +829,7 @@
                 return;
             }
             renderCourses();
-            tbody.querySelector(`[data-allotment-crn="${section.crn}"]`)?.focus({ preventScroll: true });
+            courseDetails.querySelector(`[data-allotment-crn="${section.crn}"]`)?.focus({ preventScroll: true });
         });
     }
 
@@ -795,11 +893,11 @@
         close.textContent = 'Close mapping';
         close.addEventListener('click', () => {
             mappingPanel.hidden = true;
-            [...tbody.querySelectorAll('[data-map-code]')].find(button => button.dataset.mapCode === code)?.focus();
+            courseDetails.querySelector('[data-map-code]')?.focus({ preventScroll: true });
         });
         header.append(heading, close);
         const note = document.createElement('p');
-        note.textContent = 'Automatic matches count immediately. Use the checkbox next to each instructor in the course table to change which mapped sections count toward the estimate.';
+        note.textContent = 'Automatic matches count immediately. Use the checkbox next to each instructor in Course details to change which mapped sections count toward the estimate.';
         const form = document.createElement('form');
         const resolved = document.createElement('details');
         const resolvedHeading = document.createElement('summary');
@@ -964,72 +1062,20 @@
 
     function renderCourses() {
         const keepEditPosition = allotmentEditor.isConnected || allotmentStatus.isConnected;
-        const scrollTop = coursePanel.scrollTop;
-        const scrollLeft = coursePanel.scrollLeft;
+        const scrollTop = courseScroll.scrollTop;
+        const detailScrollTop = inspector.scrollTop;
+        const scrollLeft = courseScroll.scrollLeft;
         const focusedControl = allotmentEditor.contains(document.activeElement) ? document.activeElement : null;
         const query = normalize(search.value).replace(/\s/g, '');
         const category = courses.filter(course => isInactiveCourse(course) === showInactive);
         const matching = category.filter(course => normalize(course.name).replace(/\s/g, '').includes(query));
         const rows = filteredAllotmentRows(matching, courseFilter.value);
-        tbody.replaceChildren(...rows.map(({ course, code, group, sections, countedSections, omittedCount, unresolved, estimate }) => {
-            const row = document.createElement('tr');
-            addCourseCategory(row.insertCell(), course);
-            const savedCell = row.insertCell();
-            const edit = document.createElement('button');
-            edit.type = 'button';
-            edit.className = 'tm-allotment-edit-button';
-            edit.textContent = 'Edit';
-            edit.disabled = allotmentSaving;
-            edit.setAttribute('aria-label', `Edit saved allotment for ${course.name}`);
-            edit.addEventListener('click', () => editAllotment(course, savedCell));
-            savedCell.append(String(course.capacity), edit);
-            if (allotmentDraft?.course === course) savedCell.append(allotmentEditor);
-            if (allotmentFeedbackCourse === course) savedCell.append(allotmentStatus);
-            const estimateCell = row.insertCell();
-            estimateCell.className = 'tm-allotment-estimate';
-            renderAllotmentEstimate(estimateCell, course, estimate, capacity => editAllotment(course, savedCell, capacity));
-            const enrollmentCell = row.insertCell();
-            renderSectionColumn(enrollmentCell, sections, section =>
-                `${section.enrollment.toLocaleString()} enrolled · ${section.catalog} ${section.code || ''} · ${section.campus}${savedSectionChoice(group, section) ? '' : ' · Automatic'}${section.needsReview ? ' · Linked or cross-listed' : ''}${usesSectionForAllotment(group, section) ? '' : ' · Not used for allotment'}`);
-            if (!code) {
-                enrollmentCell.textContent = 'Course code needs review';
-            } else if (group.sections.length) {
-                const summary = document.createElement('strong');
-                const total = sections.reduce((sum, section) => sum + section.enrollment, 0);
-                summary.textContent = sections.length ? `${total.toLocaleString()} enrolled in mapped sections` : 'No sections mapped to this row';
-                if (omittedCount) {
-                    const counted = countedSections.reduce((sum, section) => sum + section.enrollment, 0);
-                    summary.textContent += ` · ${counted.toLocaleString()} used for allotment`;
-                }
-                if (!sections.length) enrollmentCell.replaceChildren();
-                enrollmentCell.prepend(summary);
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.dataset.mapCode = code;
-                button.textContent = unresolved ? `Review sections (${unresolved})` : 'Edit section mappings';
-                button.addEventListener('click', () => openSectionMapping(code));
-                enrollmentCell.append(button);
-            } else {
-                const checked = bannerSections.has(code);
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.textContent = checked ? 'Check again' : 'Check enrollment';
-                button.setAttribute('aria-label', `Check enrollment for ${course.name}`);
-                button.disabled = enrollmentLoading;
-                button.addEventListener('click', () => loadEnrollment([code], { recheck: checked }));
-                enrollmentCell.replaceChildren();
-                if (checked) {
-                    const message = document.createElement('div');
-                    message.textContent = 'Banner returned no sections';
-                    enrollmentCell.append(message);
-                }
-                enrollmentCell.append(button);
-            }
-            renderSectionColumn(row.insertCell(), sections, section =>
-                section.instructors.join(', ') || 'Staff / unassigned',
-                (item, section) => addAllotmentUseControl(item, group, section));
-            return row;
-        }));
+        if (!rows.some(row => row.course === selectedCourse)) {
+            selectedCourse = rows[0]?.course ?? null;
+            mappingPanel.hidden = true;
+        }
+        tbody.replaceChildren(...rows.map(renderCourseRow));
+        renderCourseDetails(rows.find(row => row.course === selectedCourse));
         moveZero.disabled = enrollmentLoading || !courses.some(course => course.capacity === 0 && !isInactiveCourse(course));
         table.hidden = rows.length === 0;
         const emptyMessage = {
@@ -1042,33 +1088,220 @@
         if (!allotmentStatus.hidden && !allotmentDraft && !rows.some(row => row.course === allotmentFeedbackCourse)) {
             status.textContent += ` ${allotmentFeedbackCourse.name} · ${allotmentStatus.textContent}`;
         }
+        inspector.scrollTop = detailScrollTop;
         if (focusedControl?.isConnected) focusedControl.focus({ preventScroll: true });
         if (keepEditPosition) {
-            coursePanel.scrollTop = scrollTop;
-            coursePanel.scrollLeft = scrollLeft;
+            courseScroll.scrollTop = scrollTop;
+            courseScroll.scrollLeft = scrollLeft;
         }
+    }
+
+    function renderCourseRow({ course, code, group, sections, estimate }) {
+        const row = document.createElement('tr');
+        const selected = course === selectedCourse;
+        row.classList.toggle('tm-allotment-selected', selected);
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tm-allotment-course-link';
+        button.textContent = course.name;
+        if (selected) button.setAttribute('aria-current', 'true');
+        button.addEventListener('click', () => {
+            if (selectedCourse !== course) {
+                selectedCourse = course;
+                mappingPanel.hidden = true;
+                inspector.scrollTop = 0;
+                renderCourses();
+            }
+            const detailTitle = inspector.querySelector('h3');
+            if (window.matchMedia('(max-width: 850px)').matches) {
+                detailTitle.scrollIntoView({ block: 'start' });
+            }
+            detailTitle.focus({ preventScroll: true });
+        });
+        heading.append(button);
+        addCourseCategory(heading, course);
+        row.append(heading);
+        row.insertCell().textContent = course.capacity;
+        const estimateCell = row.insertCell();
+        if (!estimate.estimates.length) estimateCell.textContent = '—';
+        for (const { label, total } of estimate.estimates) {
+            const line = document.createElement('div');
+            line.className = 'tm-allotment-scenario';
+            const count = document.createElement('strong');
+            count.textContent = total;
+            line.append(count, ` ${label === 'UTA only' ? 'UTA-only' : label}`);
+            estimateCell.append(line);
+        }
+        row.insertCell().textContent = sections.length
+            ? sections.reduce((total, section) => total + section.enrollment, 0).toLocaleString() : '—';
+        const statusCell = row.insertCell();
+        if (bannerErrors.has(code)) {
+            appendCourseStatus(statusCell, 'Lookup failed', 'above');
+            statusCell.append(bannerRetryButton(code));
+        } else if (estimate.reviewReason) {
+            appendCourseStatus(statusCell, 'Needs review', 'above');
+        } else if (estimate.estimates.length) {
+            const first = estimate.estimates[0];
+            const sameTotal = estimate.estimates.every(scenario => scenario.total === first.total);
+            for (const { label, total } of sameTotal ? [first] : estimate.estimates) {
+                const gap = total - course.capacity;
+                const model = sameTotal ? '' : (label === 'UTA only' ? ' UTA-only' : ` ${label}`);
+                const direction = gap > 0 ? 'below' : 'above';
+                const message = gap ? `${Math.abs(gap)} ${direction}` : 'Matches';
+                appendCourseStatus(statusCell, `${message}${model} estimate`, gap ? direction : 'match');
+            }
+        } else {
+            statusCell.textContent = group.sections.length ? 'No mapped sections' : '—';
+        }
+        return row;
+    }
+
+    function appendCourseStatus(cell, message, comparison) {
+        const badge = document.createElement('span');
+        badge.className = 'tm-allotment-comparison';
+        badge.dataset.comparison = comparison;
+        badge.textContent = message;
+        cell.append(badge);
+    }
+
+    function bannerRetryButton(code) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Retry Banner';
+        button.setAttribute('aria-label', `Retry Banner for ${code}`);
+        button.disabled = enrollmentLoading;
+        button.addEventListener('click', () => loadEnrollment([code], { recheck: true }));
+        return button;
+    }
+
+    function renderCourseDetails(row) {
+        const title = inspector.querySelector('h3');
+        title.textContent = row?.course.name ?? 'Course details';
+        if (!row) {
+            courseDetails.textContent = 'Select a course to see its allotment and Banner sections.';
+            return;
+        }
+        const { course, code, group, sections, countedSections, omittedCount, unresolved, estimate } = row;
+        const saved = document.createElement('section');
+        saved.className = 'tm-allotment-detail-card';
+        const savedTitle = document.createElement('h4');
+        savedTitle.textContent = `Saved allotment: ${course.capacity}`;
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'tm-allotment-edit-button';
+        edit.textContent = 'Edit saved allotment';
+        edit.disabled = allotmentSaving;
+        edit.addEventListener('click', () => editAllotment(course, saved));
+        saved.append(savedTitle, edit);
+        if (allotmentDraft?.course === course) saved.append(allotmentEditor);
+        if (allotmentFeedbackCourse === course) saved.append(allotmentStatus);
+
+        const estimates = document.createElement('section');
+        estimates.className = 'tm-allotment-detail-card tm-allotment-estimate';
+        const estimateTitle = document.createElement('h4');
+        estimateTitle.textContent = 'Estimated allotment';
+        estimates.append(estimateTitle);
+        renderAllotmentEstimate(estimates, course, estimate, capacity => editAllotment(course, saved, capacity));
+
+        const banner = document.createElement('section');
+        banner.className = 'tm-allotment-detail-card';
+        const bannerTitle = document.createElement('h4');
+        bannerTitle.textContent = 'Banner sections';
+        banner.append(bannerTitle);
+        if (!code) {
+            banner.append('Course code needs review.');
+        } else if (bannerErrors.has(code)) {
+            const failure = document.createElement('p');
+            failure.textContent = `Lookup failed. ${bannerErrors.get(code)}`;
+            banner.append(failure, bannerRetryButton(code));
+        } else if (group.sections.length) {
+            const summary = document.createElement('p');
+            const total = sections.reduce((sum, section) => sum + section.enrollment, 0);
+            summary.textContent = sections.length
+                ? `${total.toLocaleString()} enrolled in mapped sections` : 'No sections mapped to this course.';
+            if (omittedCount) {
+                const counted = countedSections.reduce((sum, section) => sum + section.enrollment, 0);
+                summary.textContent += ` · ${counted.toLocaleString()} used for allotment`;
+            }
+            banner.append(summary);
+            if (sections.length) {
+                renderSectionColumn(banner, sections, section =>
+                    `${section.code || 'Section unspecified'} · ${section.enrollment.toLocaleString()} enrolled · ${section.instructors.join(', ') || 'Staff / unassigned'}${savedSectionChoice(group, section) ? '' : ' · Automatic'}${section.needsReview ? ' · Linked or cross-listed' : ''}${usesSectionForAllotment(group, section) ? '' : ' · Not used for allotment'}`,
+                    (item, section) => addAllotmentUseControl(item, group, section));
+            }
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.mapCode = code;
+            button.textContent = unresolved ? `Review sections (${unresolved})` : 'Edit section mappings';
+            button.addEventListener('click', () => openSectionMapping(code));
+            banner.append(button);
+        } else {
+            const checked = bannerSections.has(code);
+            if (checked) banner.append('Banner returned no sections.');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = checked ? 'Check again' : 'Check enrollment';
+            button.disabled = enrollmentLoading;
+            button.addEventListener('click', () => loadEnrollment([code], { recheck: checked }));
+            banner.append(button);
+        }
+        courseDetails.replaceChildren(saved, estimates, banner);
     }
 
     function addStyles() {
         const style = document.createElement('style');
         style.textContent = `
             #tm-ta-allotment {
-                width: min(72rem, calc(100vw - 2rem)); max-width: none; max-height: 88vh;
-                padding: 0; border: 1px solid var(--tm-border); border-radius: 16px;
-                background: var(--tm-surface); color: var(--tm-text); box-shadow: var(--tm-shadow);
+                width: 100%; max-width: none; margin: 0; padding: 0;
+                background: var(--tm-surface); color: var(--tm-text);
             }
-            #tm-ta-allotment[open] { display: flex; flex-direction: column; }
-            #tm-ta-allotment::backdrop { background: rgb(0 25 48 / .58); }
+            .tm-allotment-native-hidden, #tm-ta-allotment[hidden] { display: none !important; }
+            #gt-header.tm-allotment-compact-header #top-header,
+            #gt-header.tm-allotment-compact-header #middle-header .gt-logo-wrapper,
+            #gt-header.tm-allotment-compact-header #middle-header .middle-header {
+                display: none !important;
+            }
+            @media (min-width: 768px) {
+                #gt-header.tm-allotment-compact-header #middle-header { display: none !important; }
+            }
             #tm-ta-allotment > header {
                 display: flex; align-items: center; justify-content: space-between; gap: 1rem;
                 padding: 1.1rem 1.25rem; background: var(--tm-navy); color: white;
             }
-            #tm-ta-allotment h2 { color: inherit; font-size: 1.4rem; margin: 0 0 .25rem; }
+            #tm-ta-allotment h1 { color: inherit; font-size: 1.4rem; margin: 0 0 .25rem; }
             #tm-ta-allotment header p { margin: 0; color: #e2e8f0; }
-            #tm-ta-allotment .tm-allotment-controls {
-                display: flex; flex-wrap: wrap; align-items: end; gap: .75rem;
-                padding: 1rem 1.25rem 0;
+            #tm-ta-allotment .tm-allotment-workspace {
+                display: grid; height: 78vh; min-height: 30rem;
+                grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) minmax(17rem, 23rem);
             }
+            #tm-ta-allotment .tm-allotment-sidebar, #tm-ta-allotment .tm-allotment-inspector {
+                min-width: 0; overflow: auto; padding: 1rem; background: var(--tm-surface-alt);
+            }
+            #tm-ta-allotment .tm-allotment-sidebar { border-right: 1px solid var(--tm-border); }
+            #tm-ta-allotment .tm-allotment-inspector { border-left: 1px solid var(--tm-border); }
+            #tm-ta-allotment .tm-allotment-controls { display: grid; gap: .75rem; }
+            #tm-ta-allotment .tm-allotment-controls input, #tm-ta-allotment .tm-allotment-controls select {
+                width: 100%; min-width: 0;
+            }
+            #tm-ta-allotment #tm-allotment-courses {
+                display: flex; flex-direction: column; min-width: 0; min-height: 0;
+            }
+            #tm-ta-allotment .tm-allotment-list-header {
+                display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: 1rem;
+            }
+            #tm-ta-allotment .tm-allotment-list-header [role="status"] { margin: .25rem 0 0; }
+            #tm-ta-allotment .tm-allotment-workspace h3 { font-size: 1.1rem; margin: 0 0 .45rem; }
+            #tm-ta-allotment .tm-allotment-workspace h3, #tm-ta-allotment .tm-allotment-workspace h4 { color: var(--tm-text); }
+            #tm-ta-allotment .tm-allotment-detail-card {
+                padding: .75rem; margin-top: .75rem; border: 1px solid var(--tm-border);
+                border-radius: 8px; background: var(--tm-surface); overflow-wrap: anywhere;
+            }
+            #tm-ta-allotment .tm-allotment-detail-card h4 { font-size: .95rem; margin: 0 0 .55rem; }
+            #tm-ta-allotment .tm-allotment-detail-card p { margin: 0 0 .5rem; }
+            #tm-ta-allotment .tm-allotment-detail-card ul { list-style: none; padding: 0; margin: 0 0 .6rem; }
+            #tm-ta-allotment .tm-allotment-detail-card li + li { margin-top: .6rem; }
             #tm-ta-allotment label { display: grid; gap: .25rem; margin: 0; font-weight: 600; }
             #tm-ta-allotment input, #tm-ta-allotment select, #tm-ta-allotment button {
                 padding: .4rem .65rem; border: 1px solid var(--tm-border); border-radius: 6px;
@@ -1076,15 +1309,14 @@
             }
             #tm-ta-allotment [role="status"] { margin: .75rem 1.25rem; color: var(--tm-muted); }
             #tm-ta-allotment .tm-allotment-tabs {
-                display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1.25rem;
+                display: grid; gap: .4rem; margin: .85rem 0;
             }
             #tm-ta-allotment [role="tab"][aria-selected="true"] {
                 border-color: var(--tm-navy); background: var(--tm-navy); color: white;
             }
             #tm-ta-allotment .tm-allotment-scroll { overflow: auto; }
-            #tm-ta-allotment .tm-allotment-estimate-note { margin: 0 1.25rem .75rem; color: var(--tm-muted); }
+            #tm-ta-allotment .tm-allotment-estimate-note { margin: .85rem 0 0; color: var(--tm-muted); }
             #tm-ta-allotment .tm-allotment-estimate-note p { margin: .4rem 0 0; }
-            #tm-ta-allotment .tm-allotment-estimate { min-width: 13rem; }
             #tm-ta-allotment .tm-allotment-estimate div + div { margin-top: .35rem; }
             #tm-ta-allotment .tm-allotment-estimate small { display: block; margin-top: .35rem; color: var(--tm-muted); }
             #tm-ta-allotment .tm-allotment-edit:not([hidden]) {
@@ -1096,7 +1328,7 @@
                 margin: .25rem 0 0; font-size: .82rem; text-align: left;
             }
             #tm-ta-allotment .tm-allotment-edit input { width: 6rem; }
-            #tm-ta-allotment .tm-allotment-edit-button { display: block; margin: .25rem 0 0 auto; }
+            #tm-ta-allotment .tm-allotment-edit-button { display: block; margin-top: .25rem; }
             #tm-ta-allotment .tm-allotment-comparison {
                 display: block; width: fit-content; margin-top: .25rem; padding: .15rem .45rem;
                 border-radius: .3rem; font-size: .8rem; font-weight: 600;
@@ -1105,11 +1337,13 @@
                 display: block; margin-top: .3rem; font-size: .85rem;
             }
             #tm-ta-allotment .tm-allotment-use-estimate:disabled { opacity: .55; }
+            #tm-ta-allotment .tm-allotment-scenario { white-space: nowrap; }
+            #tm-ta-allotment .tm-allotment-scenario + .tm-allotment-scenario { margin-top: .2rem; }
             #tm-ta-allotment [data-comparison="above"] { background: #fff0ce; color: #694100; }
             #tm-ta-allotment [data-comparison="below"] { background: #e5efff; color: #153e77; }
             #tm-ta-allotment [data-comparison="match"] { background: #e3f4e8; color: #155431; }
             #tm-ta-allotment .tm-allotment-mapping {
-                margin: 0 1.25rem 1rem; padding: 1rem; border: 1px solid var(--tm-border);
+                margin-top: .85rem; padding: .75rem; border: 1px solid var(--tm-border);
                 border-radius: 8px; background: var(--tm-surface-alt);
             }
             #tm-ta-allotment .tm-allotment-mapping header {
@@ -1121,10 +1355,9 @@
             #tm-ta-allotment .tm-allotment-mapping select { min-width: 0; width: 100%; }
             #tm-ta-allotment .tm-allotment-mapping form > button { justify-self: start; }
             #tm-ta-allotment .tm-allotment-mapping form > p { margin: 0; }
-            #tm-ta-allotment td [data-map-code] { display: block; margin-top: .45rem; }
-            #tm-ta-allotment table { width: 100%; min-width: 42rem; border-collapse: collapse; }
+            #tm-ta-allotment table { width: 100%; min-width: 26rem; border-collapse: separate; border-spacing: 0; }
             #tm-ta-allotment th, #tm-ta-allotment td {
-                padding: .55rem 1.25rem; border-top: 1px solid var(--tm-border); vertical-align: top;
+                padding: .55rem .65rem; border-top: 1px solid var(--tm-border); vertical-align: top;
             }
             #tm-ta-allotment thead th {
                 position: sticky; top: 0;
@@ -1134,9 +1367,29 @@
                 display: flex; align-items: center; gap: .4rem; width: fit-content;
                 margin-top: .25rem; color: var(--tm-muted); font-size: .83rem; font-weight: 400;
             }
-            #tm-ta-allotment :is(th, td):nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
-            #tm-ta-allotment td ul { margin: 0; padding: 0; list-style: none; }
-            #tm-ta-allotment td li + li { margin-top: .35rem; }
+            #tm-ta-allotment tr > :is(th, td):nth-child(n+2):nth-child(-n+4) {
+                text-align: right; font-variant-numeric: tabular-nums;
+            }
+            #tm-ta-allotment tbody th { color: var(--tm-text) !important; background: transparent; }
+            #tm-ta-allotment .tm-allotment-selected > :is(th, td) { background: var(--tm-surface-alt); }
+            #tm-ta-allotment button.tm-allotment-course-link {
+                text-align: left; padding: 0; border: 0; background: transparent; font-weight: 700;
+                text-decoration: underline; text-underline-offset: .16em;
+            }
+            #tm-ta-allotment .tm-allotment-selected th { box-shadow: inset 3px 0 var(--tm-accent); }
+            @media (max-width: 850px) {
+                #tm-ta-allotment .tm-allotment-workspace {
+                    display: block; height: auto; min-height: 0;
+                }
+                #tm-ta-allotment .tm-allotment-sidebar, #tm-ta-allotment .tm-allotment-inspector {
+                    overflow: visible; border: 0;
+                }
+                #tm-ta-allotment .tm-allotment-controls {
+                    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+                }
+                #tm-ta-allotment .tm-allotment-tabs { display: flex; flex-wrap: wrap; }
+                #tm-ta-allotment .tm-allotment-scroll { max-height: 46vh; }
+            }
         `;
         document.head.append(style);
     }

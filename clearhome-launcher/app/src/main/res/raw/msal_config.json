@@ -1,0 +1,7 @@
+{
+  "client_id": "91802ed6-a210-47e0-b77d-ce5397898b22",
+  "redirect_uri": "msauth://com.rhoward.clearhome/IU3JR%2BRHevSW0u67W%2Fk8VleEHuk%3D",
+  "broker_redirect_uri_registered": true,
+  "account_mode": "MULTIPLE",
+  "authorities": [{ "type": "AAD", "audience": { "type": "AzureADMultipleOrgs" }, "default": true }]
+}

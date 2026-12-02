@@ -1,0 +1,6 @@
+Header.
+Hello there!
+This is a file with multiple lines!
+It has at least 3 lines.
+But perhaps more.
+It'll depend on when I quit typing.

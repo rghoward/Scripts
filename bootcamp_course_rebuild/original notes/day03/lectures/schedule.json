@@ -1,0 +1,40 @@
+[
+
+  {
+    "course name": "ECON2100AH",
+    "full title": "Economics and Policy",
+    "credit hours": 3,
+    "location": "Klaus 2456",
+    "capacity": 75,
+    "meeting time": "MWF 9:05 am - 9:55 am",
+    "prerequisite": ""
+  },
+  {
+    "course name": "ECON2105AU",
+    "full title": "Prin of Macroeconomics",
+    "credit hours": 3,
+    "location": "Molecular Sciences & Engr G011",
+    "capacity": 150,
+    "meeting time": "MWF 12:20 pm - 1:10 pm",
+    "prerequisite": ""
+  },
+  {
+    "course name": "ECON2106LT",
+    "full title": "Prin of Microeconomics",
+    "credit hours": 3,
+    "location": "Howey (Physics) L3",
+    "capacity": 153,
+    "meeting time": "TR 12:00 pm - 1:15 pm",
+    "prerequisite": ""
+  },
+
+  {
+    "course name": "ECON2101CR",
+    "full title": "The Global Economy",
+    "credit hours": 3,
+    "location": "Molecular Sciences & Engr 1222",
+    "capacity": 50,
+    "meeting time": "TR 3:00 pm - 4:15 pm",
+    "prerequisite": ""
+  }
+]

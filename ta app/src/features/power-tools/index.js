@@ -689,7 +689,7 @@
 
     function countIn(listId) {
       const list = document.getElementById(listId);
-      if (!list) return { total: 0, newCount: 0 };
+      if (!list) return { total: 0, newCount: 0, returningCount: 0 };
       const items = [...list.querySelectorAll("li.rankedItem")];
       return {
         total: items.length,
@@ -717,8 +717,8 @@
       const preferred = countIn("preferredList");
       const placedNew =
         accepted.newCount + offered.newCount + preferred.newCount;
-      // Head TAs consume allocation slots, but remain outside the new/returning ratio.
-      const placedTotal = head.total + accepted.total + offered.total + preferred.total;
+      // Authorized Head UTAs are separate from regular allocation (SCI policy: 120+ students).
+      const placedTotal = accepted.total + offered.total + preferred.total;
       const placedReturning =
         accepted.returningCount + offered.returningCount + preferred.returningCount;
       const remaining = capacity - placedTotal;
@@ -729,21 +729,21 @@
 
       summary.className = remaining < 0 ? "taAllocationOver" : "";
       summary.innerHTML = `
-        <div><span>Total allocation</span><strong>${capacity}</strong></div>
+        <div><span>Regular TA allocation</span><strong>${capacity}</strong></div>
         <div class="taHeadCount">
           <span>Your Head TA selections</span>
           <strong>${head.total}</strong>
           <small>Ranked right now — this is not your allowed limit</small>
         </div>
         <div class="taAllocationLimit ${returningOver ? "taLimitViolation" : ""}">
-          <span>Returning allowed · maximum</span>
+          <span>Returning maximum · estimate</span>
           <strong>${maximumReturning}</strong>
         </div>
         <div class="taAllocationLimit">
-          <span>New TAs required · minimum</span>
+          <span>New minimum when full · estimate</span>
           <strong>${minimumNew}</strong>
         </div>
-        <div><span>Total placed (including Head TAs)</span><strong>${placedTotal}</strong></div>
+        <div><span>Regular TAs placed</span><strong>${placedTotal}</strong></div>
         <div class="${returningOver ? "taLimitViolation" : ""}">
           <span>Returning placed</span>
           <strong>${placedReturning} <small>of ${maximumReturning} max</small></strong>
@@ -758,11 +758,16 @@
         </div>
         <div class="taHeadRule">
           <strong>Head TA reminder:</strong>
-          Head TAs count toward this course's total allocation, but do not count
-          against the new/returning ratio. Their allowance depends on the number
-          of instructors for this course and cannot be calculated from this page.
-          Do not rank more Head TAs than the program permits; candidates above
-          the allowed number will not be hired.
+          For courses with at least 120 students, authorized Head UTAs are additional
+          to the regular allocation and excluded from the TA-to-student ratios.
+          Head selections are tracked separately here; confirm eligibility and the
+          permitted number with the program because this page cannot verify them.
+          Senior UTAs remain within the regular allocation.
+          The returning/new figures are planning estimates assuming returning TAs
+          are paid and new TAs are unpaid. SCI policy specifies paid/unpaid ratios,
+          not returning/new quotas. The 2/3 estimate applies only to UTA-only courses
+          whose allocation represents the full 1:20 staffing level; confirm paid
+          limits and rounding with the program.
         </div>
       `;
     }

@@ -1,7 +1,7 @@
 {
-  "snapshot_id": "forged_phase_2026_07_27_v8_conditioning_surface",
-  "version": 8,
-  "published_at": "2026-08-16T00:00:00.000Z",
+  "snapshot_id": "forged_phase_2026_07_27_v9_week_four_revision",
+  "version": 9,
+  "published_at": "2026-08-28T00:00:00.000Z",
   "workouts": [
     {
       "sequence": 1,
@@ -3299,7 +3299,7 @@
       "title": "The Moonward Trial",
       "full_minutes": 36,
       "sixty_minutes": 36,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 squat-to-stands||8 reverse lunges, alternating sides||10 glute bridges with a 2-second squeeze||8 empty-bar front squat repetitions||finish with 3 gradual sets of front squat||front squat|deload|reps|3x5@0.6000||2 sets: 10 light romanian deadlifts||12||moderate||for time — descending chipper, 12:00 hard cap:||42 wall-ball shots||32/25-calorie row||24 wall-ball shots||16/12-calorie row||stop at the cap and record the last completed checkpoint||effort target • rpe 5–6; controlled and repeatable||rx • wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft||ascendant||cyclical||squat||vertical_push||2:00 gentle adductor rock-backs, alternating sides||2:00 supine figure-four stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales|benchmark:run_mile_capacity_v1",
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 squat-to-stands||8 reverse lunges, alternating sides||10 glute bridges with a 2-second squeeze||8 empty-bar front squat repetitions||finish with 3 gradual sets of front squat||front squat|deload|reps|3x5@0.6000||2 sets: 10 light romanian deadlifts||12||moderate||12-minute interval session — 6 rounds on a 2:00 clock:||8/6-calorie row at a crisp, repeatable split||6 controlled tempo goblet squats||rest for the remainder of the interval||finish every round with at least 45 seconds of recovery||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||squat||2:00 gentle adductor rock-backs, alternating sides||2:00 supine figure-four stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales|benchmark:run_mile_capacity_v1",
       "benchmark": {
         "kind": "runMile",
         "id": "run_mile_capacity_v1",
@@ -3363,54 +3363,45 @@
       "full_conditioning": {
         "duration_minutes": 12,
         "effort": "moderate",
-        "format": "For time",
-        "template_id": "conditioning_for_time_wall_ball_row_lower_strength_w4",
+        "format": "Intervals",
+        "template_id": "conditioning_intervals_120_row_technique_deload_lower_strength_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "16/13-calorie row",
-              "24 wall-ball shots",
-              "8/6-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "4/3-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "EMBER • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           },
           {
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "21/17-calorie row",
-              "24 wall-ball shots",
-              "11/8-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "5/4-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "FORGE • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           },
           {
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "32/25-calorie row",
-              "24 wall-ball shots",
-              "16/12-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "8/6-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "RX • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           }
         ],
         "work_seconds": null,
@@ -3418,46 +3409,24 @@
         "station_target_seconds": [],
         "tasks": [
           {
-            "movement": "wall-ball shots",
+            "movement": "row at a crisp",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 42.0,
-                "unit": "reps"
-              }
-            ]
-          },
-          {
-            "movement": "row",
-            "work_seconds": null,
-            "rest_seconds": null,
-            "quantities": [
-              {
-                "value": 32.0,
+                "value": 8.0,
                 "unit": "calories"
               }
             ]
           },
           {
-            "movement": "wall-ball shots",
+            "movement": "round structure",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 24.0,
-                "unit": "reps"
-              }
-            ]
-          },
-          {
-            "movement": "row",
-            "work_seconds": null,
-            "rest_seconds": null,
-            "quantities": [
-              {
-                "value": 16.0,
-                "unit": "calories"
+                "value": 6.0,
+                "unit": "rounds"
               }
             ]
           }
@@ -3466,54 +3435,45 @@
       "sixty_conditioning": {
         "duration_minutes": 12,
         "effort": "moderate",
-        "format": "For time",
-        "template_id": "conditioning_for_time_wall_ball_row_lower_strength_w4",
+        "format": "Intervals",
+        "template_id": "conditioning_intervals_120_row_technique_deload_lower_strength_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "16/13-calorie row",
-              "24 wall-ball shots",
-              "8/6-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "4/3-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "EMBER • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           },
           {
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "21/17-calorie row",
-              "24 wall-ball shots",
-              "11/8-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "5/4-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "FORGE • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           },
           {
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "For time — descending chipper, 12:00 hard cap:",
-              "42 wall-ball shots",
-              "32/25-calorie row",
-              "24 wall-ball shots",
-              "16/12-calorie row",
-              "Stop at the cap and record the last completed checkpoint"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "8/6-calorie row at a crisp, repeatable split",
+              "6 controlled tempo goblet squats",
+              "Rest for the remainder of the interval",
+              "Finish every round with at least 45 seconds of recovery"
             ],
-            "standards": [
-              "RX • Wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft"
-            ]
+            "standards": []
           }
         ],
         "work_seconds": null,
@@ -3521,46 +3481,24 @@
         "station_target_seconds": [],
         "tasks": [
           {
-            "movement": "wall-ball shots",
+            "movement": "row at a crisp",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 42.0,
-                "unit": "reps"
-              }
-            ]
-          },
-          {
-            "movement": "row",
-            "work_seconds": null,
-            "rest_seconds": null,
-            "quantities": [
-              {
-                "value": 32.0,
+                "value": 8.0,
                 "unit": "calories"
               }
             ]
           },
           {
-            "movement": "wall-ball shots",
+            "movement": "round structure",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 24.0,
-                "unit": "reps"
-              }
-            ]
-          },
-          {
-            "movement": "row",
-            "work_seconds": null,
-            "rest_seconds": null,
-            "quantities": [
-              {
-                "value": 16.0,
-                "unit": "calories"
+                "value": 6.0,
+                "unit": "rounds"
               }
             ]
           }
@@ -3571,9 +3509,9 @@
       "sequence": 17,
       "phase": "FORGED PHASE • WEEK 4",
       "title": "The Stormwheel Ascendant: The Frostfire Crucible",
-      "full_minutes": 51,
-      "sixty_minutes": 51,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x6@0.5500||wall-facing handstand deload hold|straight|seconds|2x20@0.0000||hanging knee-raise deload practice|straight|reps|2x6@0.0000||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20-minute controlled amrap:||10/8-calorie skierg||10 alternating dumbbell snatches from the hang||10 low-box step-overs||use a load that stays technically identical from first round to last||effort target • rpe 5–6; controlled and repeatable||rx • one dumbbell: ♀ 35 lb / ♂ 50 lb||rx • box: ♀ 20 in / ♂ 24 in||ascendant||cyclical||hinge||unilateral||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 doorway chest stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
+      "full_minutes": 44,
+      "sixty_minutes": 44,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x5@0.6500||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20-minute quality amrap:||8/6-calorie skierg||8 alternating dumbbell snatches from the hang||8 box step-overs — use the same box height for every level||keep every round smooth; finish with more in the tank than you started with||effort target • rpe 5–6; controlled and repeatable||rx • one dumbbell: ♀ 35 lb / ♂ 50 lb||rx • box: ♀ 20 in / ♂ 24 in||ascendant||cyclical||hinge||unilateral||2:00 doorway chest stretch, switching sides at 1:00||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 relaxed child’s pose with long exhales",
       "benchmark": null,
       "full": [
         {
@@ -3582,11 +3520,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -3594,11 +3528,11 @@
         },
         {
           "title": "CONDITIONING • 20 MIN",
-          "body": "AMRAP\n\n20-minute controlled AMRAP:\n10/8-calorie SkiErg\n10 alternating dumbbell snatches from the hang\n10 low-box step-overs\nUse a load that stays technically identical from first round to last\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
+          "body": "AMRAP\n\n20-minute quality AMRAP:\n8/6-calorie SkiErg\n8 alternating dumbbell snatches from the hang\n8 box step-overs — use the same box height for every level\nKeep every round smooth; finish with more in the tank than you started with\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "sixty": [
@@ -3608,11 +3542,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -3620,11 +3550,11 @@
         },
         {
           "title": "CONDITIONING • 20 MIN",
-          "body": "AMRAP\n\n20-minute controlled AMRAP:\n10/8-calorie SkiErg\n10 alternating dumbbell snatches from the hang\n10 low-box step-overs\nUse a load that stays technically identical from first round to last\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
+          "body": "AMRAP\n\n20-minute quality AMRAP:\n8/6-calorie SkiErg\n8 alternating dumbbell snatches from the hang\n8 box step-overs — use the same box height for every level\nKeep every round smooth; finish with more in the tank than you started with\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "recovery": [
@@ -3641,18 +3571,18 @@
         "duration_minutes": 20,
         "effort": "moderate",
         "format": "AMRAP",
-        "template_id": "conditioning_amrap_ski_db_snatch_step_upper_skill_w4",
+        "template_id": "conditioning_amrap_ski_db_snatch_box_step_fixed_deload_upper_skill_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "5/4-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "4/3-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "EMBER • One dumbbell: ♀ 10 lb / ♂ 15 lb",
@@ -3663,11 +3593,11 @@
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "7/5-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "5/4-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "FORGE • One dumbbell: ♀ 20 lb / ♂ 35 lb",
@@ -3678,11 +3608,11 @@
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "10/8-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "8/6-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "RX • One dumbbell: ♀ 35 lb / ♂ 50 lb",
@@ -3700,7 +3630,7 @@
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 10.0,
+                "value": 8.0,
                 "unit": "calories"
               }
             ]
@@ -3711,7 +3641,7 @@
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 10.0,
+                "value": 8.0,
                 "unit": "reps"
               }
             ]
@@ -3722,18 +3652,18 @@
         "duration_minutes": 20,
         "effort": "moderate",
         "format": "AMRAP",
-        "template_id": "conditioning_amrap_ski_db_snatch_step_upper_skill_w4",
+        "template_id": "conditioning_amrap_ski_db_snatch_box_step_fixed_deload_upper_skill_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "5/4-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "4/3-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "EMBER • One dumbbell: ♀ 10 lb / ♂ 15 lb",
@@ -3744,11 +3674,11 @@
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "7/5-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "5/4-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "FORGE • One dumbbell: ♀ 20 lb / ♂ 35 lb",
@@ -3759,11 +3689,11 @@
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "20-minute controlled AMRAP:",
-              "10/8-calorie SkiErg",
-              "10 alternating dumbbell snatches from the hang",
-              "10 low-box step-overs",
-              "Use a load that stays technically identical from first round to last"
+              "20-minute quality AMRAP:",
+              "8/6-calorie SkiErg",
+              "8 alternating dumbbell snatches from the hang",
+              "8 box step-overs — use the same box height for every level",
+              "Keep every round smooth; finish with more in the tank than you started with"
             ],
             "standards": [
               "RX • One dumbbell: ♀ 35 lb / ♂ 50 lb",
@@ -3781,7 +3711,7 @@
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 10.0,
+                "value": 8.0,
                 "unit": "calories"
               }
             ]
@@ -3792,7 +3722,7 @@
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 10.0,
+                "value": 8.0,
                 "unit": "reps"
               }
             ]
@@ -3804,9 +3734,9 @@
       "sequence": 18,
       "phase": "FORGED PHASE • WEEK 4",
       "title": "The Stormwheel Ascendant: The Turning Comet",
-      "full_minutes": 42,
-      "sixty_minutes": 42,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x1@0.5500||2 sets: 8 single-leg hip bridges per side||12||moderate||12-minute shuttle-run interval session:||1:00 strong, controlled 25-foot shuttle runs||1:00 easy walking||after each easy minute, complete 8 controlled abmat sit-ups||repeat until the clock expires without sprinting the first interval||ascendant||core||cyclical||impact||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00",
+      "full_minutes": 43,
+      "sixty_minutes": 43,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x2@0.6000||2 sets: 8 front-foot-elevated split squats per side||12||moderate||12-minute interval session — 6 rounds on a 2:00 clock:||45 seconds of strong, controlled 25-foot shuttle runs||then complete 8 abmat sit-ups||rest for the remainder of the interval before starting the next round||keep the final shuttle interval as controlled as the first||ascendant||core||cyclical||impact||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00",
       "benchmark": null,
       "full": [
         {
@@ -3815,15 +3745,15 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
-          "body": "2 sets: 8 single-leg hip bridges per side"
+          "body": "2 sets: 8 front-foot-elevated split squats per side"
         },
         {
           "title": "CONDITIONING • 12 MIN",
-          "body": "Intervals\n\n12-minute shuttle-run interval session:\n1:00 strong, controlled 25-foot shuttle runs\n1:00 easy walking\nAfter each easy minute, complete 8 controlled AbMat sit-ups\nRepeat until the clock expires without sprinting the first interval"
+          "body": "Intervals\n\n12-minute interval session — 6 rounds on a 2:00 clock:\n45 seconds of strong, controlled 25-foot shuttle runs\nThen complete 8 AbMat sit-ups\nRest for the remainder of the interval before starting the next round\nKeep the final shuttle interval as controlled as the first"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
@@ -3837,15 +3767,15 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
-          "body": "2 sets: 8 single-leg hip bridges per side"
+          "body": "2 sets: 8 front-foot-elevated split squats per side"
         },
         {
           "title": "CONDITIONING • 12 MIN",
-          "body": "Intervals\n\n12-minute shuttle-run interval session:\n1:00 strong, controlled 25-foot shuttle runs\n1:00 easy walking\nAfter each easy minute, complete 8 controlled AbMat sit-ups\nRepeat until the clock expires without sprinting the first interval"
+          "body": "Intervals\n\n12-minute interval session — 6 rounds on a 2:00 clock:\n45 seconds of strong, controlled 25-foot shuttle runs\nThen complete 8 AbMat sit-ups\nRest for the remainder of the interval before starting the next round\nKeep the final shuttle interval as controlled as the first"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
@@ -3866,18 +3796,18 @@
         "duration_minutes": 12,
         "effort": "moderate",
         "format": "Intervals",
-        "template_id": "conditioning_intervals_60_60_shuttle_threshold_power_w4",
+        "template_id": "conditioning_intervals_120_shuttle_core_deload_power_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           },
@@ -3885,11 +3815,11 @@
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           },
@@ -3897,24 +3827,29 @@
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           }
         ],
-        "work_seconds": 60,
-        "rest_seconds": 60,
+        "work_seconds": null,
+        "rest_seconds": null,
         "station_target_seconds": [],
         "tasks": [
           {
-            "movement": "interval clock",
-            "work_seconds": 60,
-            "rest_seconds": 60,
-            "quantities": []
+            "movement": "round structure",
+            "work_seconds": null,
+            "rest_seconds": null,
+            "quantities": [
+              {
+                "value": 6.0,
+                "unit": "rounds"
+              }
+            ]
           }
         ]
       },
@@ -3922,18 +3857,18 @@
         "duration_minutes": 12,
         "effort": "moderate",
         "format": "Intervals",
-        "template_id": "conditioning_intervals_60_60_shuttle_threshold_power_w4",
+        "template_id": "conditioning_intervals_120_shuttle_core_deload_power_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           },
@@ -3941,11 +3876,11 @@
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           },
@@ -3953,24 +3888,29 @@
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "12-minute shuttle-run interval session:",
-              "1:00 strong, controlled 25-foot shuttle runs",
-              "1:00 easy walking",
-              "After each easy minute, complete 8 controlled AbMat sit-ups",
-              "Repeat until the clock expires without sprinting the first interval"
+              "12-minute interval session — 6 rounds on a 2:00 clock:",
+              "45 seconds of strong, controlled 25-foot shuttle runs",
+              "Then complete 8 AbMat sit-ups",
+              "Rest for the remainder of the interval before starting the next round",
+              "Keep the final shuttle interval as controlled as the first"
             ],
             "standards": []
           }
         ],
-        "work_seconds": 60,
-        "rest_seconds": 60,
+        "work_seconds": null,
+        "rest_seconds": null,
         "station_target_seconds": [],
         "tasks": [
           {
-            "movement": "interval clock",
-            "work_seconds": 60,
-            "rest_seconds": 60,
-            "quantities": []
+            "movement": "round structure",
+            "work_seconds": null,
+            "rest_seconds": null,
+            "quantities": [
+              {
+                "value": 6.0,
+                "unit": "rounds"
+              }
+            ]
           }
         ]
       }
@@ -3978,10 +3918,10 @@
     {
       "sequence": 19,
       "phase": "FORGED PHASE • WEEK 4",
-      "title": "The Stormwheel Ascendant: The Long Vigil",
-      "full_minutes": 43,
-      "sixty_minutes": 43,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x5@0.5500||dead-bug deload circuit|straight|reps|2x8@0.0000||2 sets: 8 low box step-ups per side||15||moderate||15:00 continuous row||keep a conversational pace throughout||stroke rate: 20–24 per minute with consistent splits||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||horizontal_pull||2:00 crocodile breathing with long, relaxed exhales||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00",
+      "title": "The Stormwheel Ascendant: The Loadbearer’s Circuit",
+      "full_minutes": 39,
+      "sixty_minutes": 39,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x4@0.6000||2 sets: 8 low box step-ups per side||15||moderate||15-minute alternating emom:||odd: 10/8-calorie fan bike||even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)||choose a carry that leaves at least 15 seconds before the next minute||effort target • rpe 5–6; controlled and repeatable||rx • suitcase carry: ♀ 35 lb / ♂ 50 lb||ascendant||carry||cyclical||horizontal_push||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
       "benchmark": null,
       "full": [
         {
@@ -3990,7 +3930,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -3998,11 +3938,11 @@
         },
         {
           "title": "CONDITIONING • 15 MIN",
-          "body": "Steady aerobic\n\n15:00 continuous row\nKeep a conversational pace throughout\nStroke rate: 20–24 per minute with consistent splits\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
+          "body": "EMOM\n\n15-minute alternating EMOM:\nOdd: 10/8-calorie fan bike\nEven: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)\nChoose a carry that leaves at least 15 seconds before the next minute\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "sixty": [
@@ -4012,7 +3952,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -4020,11 +3960,11 @@
         },
         {
           "title": "CONDITIONING • 15 MIN",
-          "body": "Steady aerobic\n\n15:00 continuous row\nKeep a conversational pace throughout\nStroke rate: 20–24 per minute with consistent splits\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
+          "body": "EMOM\n\n15-minute alternating EMOM:\nOdd: 10/8-calorie fan bike\nEven: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)\nChoose a carry that leaves at least 15 seconds before the next minute\nEFFORT TARGET • RPE 5–6; controlled and repeatable"
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "recovery": [
@@ -4040,110 +3980,180 @@
       "full_conditioning": {
         "duration_minutes": 15,
         "effort": "moderate",
-        "format": "Steady aerobic",
-        "template_id": "conditioning_steady_row_aerobic_full_body_w4",
+        "format": "EMOM",
+        "template_id": "conditioning_emom_bike_db_suitcase_carry_deload_full_body_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 5/4-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "EMBER • Suitcase carry: ♀ 10 lb / ♂ 15 lb"
+            ]
           },
           {
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 7/5-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "FORGE • Suitcase carry: ♀ 20 lb / ♂ 35 lb"
+            ]
           },
           {
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 10/8-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "RX • Suitcase carry: ♀ 35 lb / ♂ 50 lb"
+            ]
           }
         ],
-        "work_seconds": null,
-        "rest_seconds": null,
-        "station_target_seconds": [],
+        "work_seconds": 45,
+        "rest_seconds": 15,
+        "station_target_seconds": [
+          {
+            "min": 40,
+            "max": 45
+          },
+          {
+            "min": 30,
+            "max": 40
+          }
+        ],
         "tasks": [
           {
-            "movement": "conditioning session",
+            "movement": "fan bike",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 900.0,
-                "unit": "seconds"
+                "value": 10.0,
+                "unit": "calories"
               }
             ]
+          },
+          {
+            "movement": "suitcase carry",
+            "work_seconds": null,
+            "rest_seconds": null,
+            "quantities": [
+              {
+                "value": 30.0,
+                "unit": "meters"
+              }
+            ]
+          },
+          {
+            "movement": "interval clock",
+            "work_seconds": 45,
+            "rest_seconds": 15,
+            "quantities": []
           }
         ]
       },
       "sixty_conditioning": {
         "duration_minutes": 15,
         "effort": "moderate",
-        "format": "Steady aerobic",
-        "template_id": "conditioning_steady_row_aerobic_full_body_w4",
+        "format": "EMOM",
+        "template_id": "conditioning_emom_bike_db_suitcase_carry_deload_full_body_w4",
         "level_id": "level_3",
         "level_options": [
           {
             "id": "level_1",
             "label": "ember",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 5/4-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "EMBER • Suitcase carry: ♀ 10 lb / ♂ 15 lb"
+            ]
           },
           {
             "id": "level_2",
             "label": "forge",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 7/5-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "FORGE • Suitcase carry: ♀ 20 lb / ♂ 35 lb"
+            ]
           },
           {
             "id": "level_3",
             "label": "ascendant",
             "prescription": [
-              "15:00 continuous row",
-              "Keep a conversational pace throughout",
-              "Stroke rate: 20–24 per minute with consistent splits"
+              "15-minute alternating EMOM:",
+              "Odd: 10/8-calorie fan bike",
+              "Even: 8 hand-release push-ups + 30-meter suitcase carry (15 m per arm)",
+              "Choose a carry that leaves at least 15 seconds before the next minute"
             ],
-            "standards": []
+            "standards": [
+              "RX • Suitcase carry: ♀ 35 lb / ♂ 50 lb"
+            ]
           }
         ],
-        "work_seconds": null,
-        "rest_seconds": null,
-        "station_target_seconds": [],
+        "work_seconds": 45,
+        "rest_seconds": 15,
+        "station_target_seconds": [
+          {
+            "min": 40,
+            "max": 45
+          },
+          {
+            "min": 30,
+            "max": 40
+          }
+        ],
         "tasks": [
           {
-            "movement": "conditioning session",
+            "movement": "fan bike",
             "work_seconds": null,
             "rest_seconds": null,
             "quantities": [
               {
-                "value": 900.0,
-                "unit": "seconds"
+                "value": 10.0,
+                "unit": "calories"
               }
             ]
+          },
+          {
+            "movement": "suitcase carry",
+            "work_seconds": null,
+            "rest_seconds": null,
+            "quantities": [
+              {
+                "value": 30.0,
+                "unit": "meters"
+              }
+            ]
+          },
+          {
+            "movement": "interval clock",
+            "work_seconds": 45,
+            "rest_seconds": 15,
+            "quantities": []
           }
         ]
       }
@@ -7782,9 +7792,9 @@
       "sequence": 37,
       "phase": "FORGED PHASE • WEEK 8",
       "title": "The Celestial Crucible: The Tempest Circuit",
-      "full_minutes": 51,
-      "sixty_minutes": 51,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x6@0.5500||wall-facing handstand deload hold|straight|seconds|2x20@0.0000||hanging knee-raise deload practice|straight|reps|2x6@0.0000||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20:00 fan-bike vo2-oriented intervals:||2:00 hard but repeatable fan bike||2:00 very easy fan bike||repeat until the clock expires; the final hard interval must match the first||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 doorway chest stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
+      "full_minutes": 44,
+      "sixty_minutes": 44,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x5@0.6500||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20:00 fan-bike vo2-oriented intervals:||2:00 hard but repeatable fan bike||2:00 very easy fan bike||repeat until the clock expires; the final hard interval must match the first||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||2:00 doorway chest stretch, switching sides at 1:00||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 relaxed child’s pose with long exhales",
       "benchmark": null,
       "full": [
         {
@@ -7793,11 +7803,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -7809,7 +7815,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "sixty": [
@@ -7819,11 +7825,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -7835,7 +7837,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "recovery": [
@@ -7965,9 +7967,9 @@
       "sequence": 38,
       "phase": "FORGED PHASE • WEEK 8",
       "title": "The Celestial Crucible: The Falling Star Trial",
-      "full_minutes": 42,
-      "sixty_minutes": 42,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x1@0.5500||2 sets: 8 single-leg hip bridges per side||12||moderate||for time — 6 rounds, 12:00 hard cap:||14 alternating dumbbell snatches||12 lateral burpees over the dumbbell||stop at the cap and record completed rounds plus repetitions||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||rx • one dumbbell: ♀ 35 lb / ♂ 50 lb||ascendant||hinge||mixed_bodyweight||unilateral||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00",
+      "full_minutes": 43,
+      "sixty_minutes": 43,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x2@0.6000||2 sets: 8 single-leg hip bridges per side||12||moderate||for time — 6 rounds, 12:00 hard cap:||14 alternating dumbbell snatches||12 lateral burpees over the dumbbell||stop at the cap and record completed rounds plus repetitions||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||rx • one dumbbell: ♀ 35 lb / ♂ 50 lb||ascendant||hinge||mixed_bodyweight||unilateral||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00",
       "benchmark": null,
       "full": [
         {
@@ -7976,7 +7978,7 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -7998,7 +8000,7 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -8206,9 +8208,9 @@
       "sequence": 39,
       "phase": "FORGED PHASE • WEEK 8",
       "title": "The Celestial Crucible: The Astral Gate",
-      "full_minutes": 43,
-      "sixty_minutes": 43,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x5@0.5500||dead-bug deload circuit|straight|reps|2x8@0.0000||2 sets: 8 low box step-ups per side||15||moderate||15-minute alternating emom:||odd: 17/14-calorie row||even: 14 toes-to-bar||pacing target: finish the row in 40–45 seconds; keep toes-to-bar unbroken or in two quick sets under 30 seconds||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||hanging_core||2:00 crocodile breathing with long, relaxed exhales||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00",
+      "full_minutes": 39,
+      "sixty_minutes": 39,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x4@0.6000||2 sets: 8 low box step-ups per side||15||moderate||15-minute alternating emom:||odd: 17/14-calorie row||even: 14 toes-to-bar||pacing target: finish the row in 40–45 seconds; keep toes-to-bar unbroken or in two quick sets under 30 seconds||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||hanging_core||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
       "benchmark": null,
       "full": [
         {
@@ -8217,7 +8219,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -8229,7 +8231,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "sixty": [
@@ -8239,7 +8241,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -8251,7 +8253,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "recovery": [
@@ -12220,9 +12222,9 @@
       "sequence": 57,
       "phase": "FORGED PHASE • WEEK 12",
       "title": "The Eternal Forge: The Endless Citadel",
-      "full_minutes": 51,
-      "sixty_minutes": 51,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x6@0.5500||wall-facing handstand deload hold|straight|seconds|2x20@0.0000||hanging knee-raise deload practice|straight|reps|2x6@0.0000||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20-minute quality amrap:||20-meter sled push||20-meter backward sled drag||12 controlled abmat sit-ups||rest as needed to keep each trip between 30 and 40 seconds||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||rx • sled: ♀ 135 lb / ♂ 180 lb total; use a load that keeps 20 m trips repeatable in 30–40 seconds||ascendant||core||knee||locomotion||posterior_chain||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 doorway chest stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
+      "full_minutes": 44,
+      "sixty_minutes": 44,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||10 band pull-aparts||8 scapular push-ups||8 light bench press repetitions||finish with 3 gradual sets of bench press||bench press|deload|reps|3x5@0.6500||2 sets: 8 controlled chin-ups or pulldowns||20||moderate||20-minute quality amrap:||20-meter sled push||20-meter backward sled drag||12 controlled abmat sit-ups||rest as needed to keep each trip between 30 and 40 seconds||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||rx • sled: ♀ 135 lb / ♂ 180 lb total; use a load that keeps 20 m trips repeatable in 30–40 seconds||ascendant||core||knee||locomotion||posterior_chain||2:00 doorway chest stretch, switching sides at 1:00||2:00 cross-body posterior-shoulder stretch, switching at 1:00||2:00 overhead triceps stretch, switching sides at 1:00||2:00 relaxed child’s pose with long exhales",
       "benchmark": null,
       "full": [
         {
@@ -12231,11 +12233,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12247,7 +12245,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "sixty": [
@@ -12257,11 +12255,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Bench Press\n3 × 6 at 55%\n\nMove with consistent technique; no missed repetitions."
-        },
-        {
-          "title": "SKILL PRACTICE",
-          "body": "Wall-Facing Handstand Deload Hold\n2 × 20\n\nHanging Knee-Raise Deload Practice\n2 × 6\n\nMove with consistent technique; no missed repetitions."
+          "body": "Bench Press\n3 × 5 at 65%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12273,7 +12267,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 doorway chest stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
+          "body": "2:00 doorway chest stretch, switching sides at 1:00\n2:00 cross-body posterior-shoulder stretch, switching at 1:00\n2:00 overhead triceps stretch, switching sides at 1:00\n2:00 relaxed child’s pose with long exhales"
         }
       ],
       "recovery": [
@@ -12453,9 +12447,9 @@
       "sequence": 58,
       "phase": "FORGED PHASE • WEEK 12",
       "title": "The Tenfold Tempest Reforged",
-      "full_minutes": 42,
-      "sixty_minutes": 42,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x1@0.5500||2 sets: 8 single-leg hip bridges per side||12||moderate||12-minute controlled amrap:||12/10-calorie row||14 wall-ball shots||8 chest-to-bar pull-ups||choose a wall-ball load that keeps every set unbroken and smooth||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||rx • wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft||ascendant||cyclical||squat||vertical_pull||vertical_push||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00|benchmark:bike_10_minute_capacity_v1",
+      "full_minutes": 43,
+      "sixty_minutes": 43,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy bike or row||6 front-rack reverse lunges, alternating sides||6 tall cleans with an empty bar||5 clean pulls with a 1-second pause at the knee||6 jerk footwork repetitions without load||finish with 4 gradual sets of today’s exact lift or complex||power clean + jerk|deload|reps|5x2@0.6000||2 sets: 8 single-leg hip bridges per side||12||moderate||12-minute controlled amrap:||12/10-calorie row||14 wall-ball shots||8 chest-to-bar pull-ups||choose a wall-ball load that keeps every set unbroken and smooth||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||rx • wall ball: ♀ 14 lb to 9 ft / ♂ 20 lb to 10 ft||ascendant||cyclical||squat||vertical_pull||vertical_push||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 couch stretch for the quadriceps, switching sides at 1:00|benchmark:bike_10_minute_capacity_v1",
       "benchmark": {
         "kind": "bikeTenMinute",
         "id": "bike_10_minute_capacity_v1",
@@ -12469,7 +12463,7 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12491,7 +12485,7 @@
         },
         {
           "title": "SKILL PRACTICE",
-          "body": "Power Clean + Jerk\n5 × 1 at 55%\n\nMove with consistent technique; no missed repetitions."
+          "body": "Power Clean + Jerk\n5 × 2 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12705,9 +12699,9 @@
       "sequence": 59,
       "phase": "FORGED PHASE • WEEK 12",
       "title": "The Eternal Forge: The Twin Trials of Velocity",
-      "full_minutes": 43,
-      "sixty_minutes": 43,
-      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x5@0.5500||dead-bug deload circuit|straight|reps|2x8@0.0000||2 sets: 8 low box step-ups per side||15||moderate||15-minute row interval session:||0:30 powerful but technically smooth rowing||0:30 very easy rowing||repeat until the clock expires; no interval may drop more than 10%||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||horizontal_pull||2:00 crocodile breathing with long, relaxed exhales||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00",
+      "full_minutes": 39,
+      "sixty_minutes": 39,
+      "signature": "2 rounds at an unhurried pace:||90 seconds easy row or bike||8 glute bridges with a 2-second squeeze||8 dead bugs per side||8 empty-bar romanian deadlifts||finish with 3 gradual sets of deadlift||deadlift|deload|reps|3x4@0.6000||2 sets: 8 low box step-ups per side||15||moderate||15-minute row interval session:||0:30 powerful but technically smooth rowing||0:30 very easy rowing||repeat until the clock expires; no interval may drop more than 10%||progression target: improve total work or average pace by 2–3% without changing the prescribed effort.||effort target • rpe 5–6; controlled and repeatable||ascendant||cyclical||horizontal_pull||2:00 relaxed child’s pose with slow lateral reaches||2:00 supine figure-four stretch, switching sides at 1:00||2:00 supported hamstring stretch, switching sides at 1:00||2:00 crocodile breathing with long, relaxed exhales",
       "benchmark": null,
       "full": [
         {
@@ -12716,7 +12710,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12728,7 +12722,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "sixty": [
@@ -12738,7 +12732,7 @@
         },
         {
           "title": "STRENGTH",
-          "body": "Deadlift\n3 × 5 at 55%\n\nDead-Bug Deload Circuit\n2 × 8\n\nMove with consistent technique; no missed repetitions."
+          "body": "Deadlift\n3 × 4 at 60%\n\nMove with consistent technique; no missed repetitions."
         },
         {
           "title": "ACCESSORY • OPTIONAL",
@@ -12750,7 +12744,7 @@
         },
         {
           "title": "POST-QUEST STRETCH • 8 MIN",
-          "body": "2:00 crocodile breathing with long, relaxed exhales\n2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00"
+          "body": "2:00 relaxed child’s pose with slow lateral reaches\n2:00 supine figure-four stretch, switching sides at 1:00\n2:00 supported hamstring stretch, switching sides at 1:00\n2:00 crocodile breathing with long, relaxed exhales"
         }
       ],
       "recovery": [

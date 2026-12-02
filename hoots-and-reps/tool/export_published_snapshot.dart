@@ -86,9 +86,9 @@ void main() {
   const encoder = JsonEncoder.withIndent('  ');
   final output = File('assets/data/published_program_snapshot_v1.json');
   final snapshot = {
-    'snapshot_id': 'forged_phase_2026_07_27_v8_conditioning_surface',
-    'version': 8,
-    'published_at': '2026-08-16T00:00:00.000Z',
+    'snapshot_id': 'forged_phase_2026_07_27_v9_week_four_revision',
+    'version': 9,
+    'published_at': '2026-08-28T00:00:00.000Z',
     'workouts': workouts,
   };
   _validatePublishedWorkouts(workouts);

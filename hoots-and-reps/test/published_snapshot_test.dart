@@ -19,9 +19,9 @@ void main() {
     () {
       expect(
         snapshot['snapshot_id'],
-        'forged_phase_2026_07_27_v8_conditioning_surface',
+        'forged_phase_2026_07_27_v9_week_four_revision',
       );
-      expect(snapshot['version'], 8);
+      expect(snapshot['version'], 9);
       expect(workouts, hasLength(60));
       expect(
         workouts

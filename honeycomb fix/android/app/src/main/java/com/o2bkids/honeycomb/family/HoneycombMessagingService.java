@@ -65,7 +65,7 @@ public final class HoneycombMessagingService extends FirebaseMessagingService {
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
 
-        Intent openApp = new Intent(this, MainActivity.class)
+        Intent openApp = new Intent(this, NativeHoneycombActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(MainActivity.EXTRA_NOTIFICATION_CHILD_ID, childId)
             .putExtra(MainActivity.EXTRA_NOTIFICATION_TAB, tab)

@@ -263,8 +263,12 @@
                 <div class="tm-staffing-explainer">
                     <strong>How this check works:</strong>
                     Accepted and Offered TAs count toward staffing. Preferred candidates are not yet counted as staffed.
-                    Returning TAs are shown as <strong>paid</strong>; New TAs are shown as <strong>unpaid</strong> for ratio planning.
-                    Head TAs count toward the course allotment; Pending candidates are excluded.
+                    Ratio estimates assume Returning TAs are <strong>paid</strong> and New TAs are <strong>unpaid</strong>.
+                    The 2/3 estimate assumes a UTA-only course allocation at the full 1:20 staffing level;
+                    confirm paid status, course type, and rounding with the program.
+                    Authorized Head UTAs are separate from the regular allotment for courses with 120+ students;
+                    this check does not verify Head UTA eligibility or limits. Senior UTAs count toward the allotment.
+                    Pending candidates are excluded.
                 </div>
                 <div id="tm-first-run-message" class="tm-first-run-message">
                     <strong>Personalize this dashboard:</strong>
@@ -345,17 +349,18 @@
             const count = counts.get(courseKey(course.courseName)) || {
                 headTAs: 0, accepted: 0, offered: 0, preferred: 0, returning: 0, newCount: 0
             };
-            const committed = count.headTAs + count.accepted + count.offered;
+            // Authorized Head UTAs are separate from regular allocation (120+ students).
+            const committed = count.accepted + count.offered;
             const remaining = Math.max(0, course.capacity - committed);
             const maximumReturning = Math.ceil(course.capacity * 20 / 30);
             const minimumNew = Math.max(0, course.capacity - maximumReturning);
             const issues = [];
             let level = 'ok';
-            if (count.headTAs + count.accepted > course.capacity) {
-                issues.push(`Over allocation: ${count.headTAs + count.accepted} Head TAs or accepted TAs are assigned, but the course is allotted ${course.capacity}`);
+            if (count.accepted > course.capacity) {
+                issues.push(`Over allocation: ${count.accepted} accepted regular TAs are assigned, but the course is allotted ${course.capacity}`);
                 level = 'problem';
             } else if (committed > course.capacity) {
-                issues.push(`Possible over-hire: ${committed} Head TAs, accepted TAs, or offers are assigned, but only ${course.capacity} can be staffed`);
+                issues.push(`Possible over-hire: ${committed} accepted regular TAs or offers are assigned, but only ${course.capacity} can be staffed`);
                 level = 'problem';
             }
             if (count.returning > maximumReturning) {
@@ -367,7 +372,7 @@
                 level = 'problem';
             }
             if (count.preferred > remaining) {
-                issues.push(`Preferred-list advisory: ${count.preferred} candidates are preferred, but only ${remaining} staffing spot${remaining === 1 ? '' : 's'} remain after Head TAs, accepted TAs, and offers`);
+                issues.push(`Preferred-list advisory: ${count.preferred} candidates are preferred, but only ${remaining} staffing spot${remaining === 1 ? '' : 's'} remain after accepted regular TAs and offers`);
                 if (level === 'ok') level = 'advisory';
             }
             checks.set(course.id, { ...count, committed, remaining, maximumReturning, minimumNew, issues, level });

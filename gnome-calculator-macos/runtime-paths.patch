@@ -1,0 +1,35 @@
+diff --git a/src/gnome-calculator.vala b/src/gnome-calculator.vala
+--- a/src/gnome-calculator.vala
++++ b/src/gnome-calculator.vala
+@@ -116,6 +116,12 @@ public class Calculator : Adw.Application
+         GtkSource.init ();
+ 
++        var bundle_locale = Environment.get_variable ("GNOME_CALCULATOR_LOCALE_DIR");
++        if (bundle_locale != null)
++        {
++            Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).set_search_path (
++                { Path.build_filename (Path.get_dirname (bundle_locale), "icons") });
++        }
+         settings = new Settings ("org.gnome.calculator");
+         settings.delay ();
+         last_opened_window = create_new_window (settings);
+         CurrencyManager.get_default ().refresh_interval = settings.get_int ("refresh-interval");
+@@ -355,7 +355,17 @@ public class Calculator : Adw.Application
+     public static int main (string[] args)
+     {
+         Intl.setlocale (LocaleCategory.ALL, "");
+-        Intl.bindtextdomain (GETTEXT_PACKAGE, LOCALE_DIR);
++        var ca_file = Environment.get_variable ("GNOME_CALCULATOR_CA_FILE");
++        if (ca_file != null)
++        {
++            try {
++                TlsBackend.get_default ().set_default_database (TlsFileDatabase.@new (ca_file));
++            } catch (Error error) {
++                warning ("Cannot load TLS trust database: %s", error.message);
++            }
++        }
++        Intl.bindtextdomain (GETTEXT_PACKAGE,
++            Environment.get_variable ("GNOME_CALCULATOR_LOCALE_DIR") ?? LOCALE_DIR);
+         Intl.bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
+         Intl.textdomain (GETTEXT_PACKAGE);
+ 

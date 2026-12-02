@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application'
+}
+
+dependencies {
+    implementation('com.microsoft.identity.client:msal:4.9.0') {
+        exclude group: 'io.opentelemetry', module: 'opentelemetry-bom'
+    }
+}
+
+android {
+    namespace 'com.rhoward.clearhome'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rhoward.clearhome'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}

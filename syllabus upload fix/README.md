@@ -2,6 +2,10 @@
 
 A personal Tampermonkey userscript for `syllabus.gatech.edu`.
 
+Version 4.6.5 preserves confirmations made in other open tabs and refreshes confirmations when returning through browser history. Unchanged groups stay confirmed; changed membership still requires review.
+
+Version 4.6.4 reads the save button's name and value from the edit form, including the site's current “Save Syllabus” action. It finds publication headings in the surrounding Drupal block and follows all course-list pages before building groups. Edit-form requests bypass the browser cache, and uploads and verification stop if the site returns a different record ID. Publication verification requires the exact Published state and an attached PDF. Save failures also report inline validation messages and field labels when the site provides them.
+
 ## Install
 
 1. Install the Tampermonkey browser extension.

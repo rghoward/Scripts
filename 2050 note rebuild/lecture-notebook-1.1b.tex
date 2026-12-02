@@ -1,0 +1,301 @@
+% Shared source for the student and instructor editions of 1.1b.
+\documentclass[11pt,landscape]{article}
+\usepackage[left=0.62in,right=0.62in,top=0.88in,bottom=0.62in,headheight=24pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\definecolor{accent}{HTML}{1F6F78}
+\definecolor{paleaccent}{HTML}{E8F2F3}
+\definecolor{rulegray}{HTML}{B9C4C7}
+\definecolor{ink}{HTML}{1D2528}
+\color{ink}
+\newif\ifinstructor
+\ifdefined\InstructorEdition\instructortrue\else\instructorfalse\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\renewcommand{\arraystretch}{1.35}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=0.42em,topsep=0.2em}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.25em,topsep=0.15em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{accent}{\textsc{Discrete Mathematics}} \;|\; 1.1b Conditionals and Equivalences}
+\rhead{\ifinstructor Instructor edition\else Student edition\fi}
+\cfoot{\textcolor{accent}{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\lessonpage}[2]{\clearpage\vspace*{0.1em}{\Large\bfseries #1}\hfill\textcolor{accent}{\large #2}\par\vspace{0.3em}\textcolor{rulegray}{\rule{\textwidth}{0.55pt}}\vspace{0.45em}}
+\newcommand{\writein}[1][1.0in]{\par\vspace{0.2em}\textcolor{rulegray}{\rule{\linewidth}{0.45pt}}\par\vspace{#1}}
+\newcommand{\answer}[1]{\ifinstructor\textcolor{accent}{\textbf{#1}}\else\strut\fi}
+\newcommand{\fieldanswer}[2]{\ifinstructor\textcolor{accent}{#2}\else\underline{\hspace{#1}}\fi}
+\newcommand{\response}[2][0.6in]{\ifinstructor\par\vspace{0.12em}\textcolor{accent}{\textbf{#2}}\par\vspace{0.16em}\else\writein[#1]\fi}
+\newcommand{\instructornote}[1]{\ifinstructor\par\vspace*{0.22in}\noindent\colorbox{paleaccent}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textcolor{accent}{\textbf{Teaching note.}} #1}}\par\fi}
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{1.0in}
+{\color{accent}\rule{2.4in}{2pt}}\par\vspace{0.35in}
+{\fontsize{34}{39}\selectfont\bfseries Conditionals and Equivalences}\par
+\vspace{0.18in}{\Large Lecture notebook \quad 1.1b}\par
+\vfill
+\begin{tabular}{@{}ll}Name: & \rule{3.2in}{0.45pt}\\[1.1em]Date: & \rule{3.2in}{0.45pt}\end{tabular}
+\vfill
+\textcolor{accent}{\large Reading mathematical promises and testing their limits.}
+
+\lessonpage{Where this lesson begins}{Use 1.1a; do not redo it}
+We will use propositions, negation, $\land$, and $\lor$ from 1.1a. We will \emph{not} rebuild their basic truth tables.
+\vspace{0.15in}
+\begin{enumerate}
+  \item read and evaluate a conditional, $p\rightarrow q$;
+  \item distinguish hypothesis from conclusion, and sufficient from necessary conditions;
+  \item form the converse, inverse, and contrapositive;
+  \item interpret a biconditional, $p\leftrightarrow q$;
+  \item use precedence and parentheses in a compound expression.
+\end{enumerate}
+\vfill
+\textbf{Warm-up.} In ordinary language, when does the word ``if'' sound like a promise?
+\writein[1.0in]
+\instructornote{Briefly retrieve the meanings of $\neg$, $\land$, and $\lor$. Do not spend time reteaching their four-row tables.}
+
+\lessonpage{Conditionals}{A claim about a trigger and a result}
+Let $p$ and $q$ be propositions. The statement
+\[p\rightarrow q\qquad\text{means}\qquad\text{``if $p$, then $q$.''}\]
+is a \emph{conditional}. Here, $p$ is the \textbf{hypothesis} and $q$ is the \textbf{conclusion}.
+\vfill
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\textbf{Example dictionary} & \textbf{Conditional}\\
+$p$: ``A number is divisible by $8$.'' & $p\rightarrow q$: If a number is divisible by $8$, then it is even.\\[1.3em]
+$q$: ``The number is even.'' & 
+\end{tabularx}
+\vfill
+\textbf{Read aloud:} The conditional tells us what must happen whenever its hypothesis happens.
+\instructornote{Use an implication as a one-way guarantee. Do not imply the conclusion cannot happen for another reason.}
+
+\lessonpage{When is $p\rightarrow q$ false?}{Find the broken promise}
+A conditional is false in exactly one case: the hypothesis is true but the conclusion is false.
+\begin{center}
+\begin{tabular}{c c|c|p{4.6in}}
+$p$ & $q$ & $p\rightarrow q$ & Interpretation\\\hline
+$T$ & $T$ & \answer{$T$} & The promise is kept.\\
+$T$ & $F$ & \answer{$F$} & The promise is broken.\\
+$F$ & $T$ & \answer{$T$} & The hypothesis did not occur; the conditional made no contrary claim.\\
+$F$ & $F$ & \answer{$T$} & The hypothesis did not occur.\\
+\end{tabular}
+\end{center}
+\textbf{Fast table rule.}\quad In a row of $p\rightarrow q$, first look at $p$.
+If $p$ is $F$, enter $T$. If $p$ is $T$, copy the value of $q$.
+\vfill
+\textbf{Counterexample test.} What kind of example disproves ``If an integer is divisible by $8$, then it is even''?
+\response[0.7in]{An integer that is divisible by $8$ but is not even. No such integer exists.}
+\instructornote{Have students apply the fast rule row by row: the $p=F$ rows are automatically $T$; in the $p=T$ rows, the implication matches $q$. Say explicitly that an implication does not claim its hypothesis is true.}
+
+\lessonpage{Read $p\rightarrow q$ accurately}{Many phrases, one direction}
+Each phrase below means $p\rightarrow q$.
+\par\vspace{0.2in}
+\begin{tabularx}{\textwidth}{@{}X X X@{}}
+ if $p$, then $q$ & $q$ if $p$ & $p$ only if $q$\\[0.65em]
+ if $p$, $q$ & $q$ when $p$ & $p$ implies $q$\\[0.65em]
+ $p$ is sufficient for $q$ & $q$ is necessary for $p$ & a necessary condition for $p$ is $q$\\[0.65em]
+ $q$ unless $\neg p$ & a sufficient condition for $q$ is $p$ & $q$ whenever $p$\\[0.65em]
+ $q$ follows from $p$ & $q$ provided that $p$ &
+\end{tabularx}
+\vfill
+\textbf{Direction check.} Let $p$: ``Angus McFife carries the Astral Hammer'' and $q$: ``Angus McFife carries a weapon.''
+
+Which formula means ``Angus McFife carries the Astral Hammer only if he carries a weapon''?
+\response[0.65in]{$p\rightarrow q$.}
+\vfill
+\instructornote{Have students underline the word immediately before ``only if.'' The statement before it is the hypothesis.}
+
+\lessonpage{Identify the hypothesis and conclusion}{Three common wordings}
+For each example, first say it as ``if \emph{hypothesis}, then \emph{conclusion}.''
+\par\vspace{0.08in}
+\textbf{If}\quad A whole number is even if it is divisible by $4$.
+\begin{itemize}
+  \item Hypothesis: \fieldanswer{6.9in}{The whole number is divisible by $4$.}
+  \item Conclusion: \fieldanswer{6.9in}{The whole number is even.}
+\end{itemize}
+\par\vspace{0.16in}
+\textbf{Only if}\quad A whole number is divisible by $6$ only if it is divisible by $3$.
+\begin{itemize}
+  \item Hypothesis: \fieldanswer{6.9in}{The whole number is divisible by $6$.}
+  \item Conclusion: \fieldanswer{6.9in}{The whole number is divisible by $3$.}
+\end{itemize}
+\par\vspace{0.16in}
+\textbf{Unless}\quad A whole number is odd unless it is divisible by $2$.
+\begin{itemize}
+  \item Rewrite: \fieldanswer{6.9in}{If a whole number is not divisible by $2$, then it is odd.}
+  \item Hypothesis: \fieldanswer{6.9in}{The whole number is not divisible by $2$.}
+  \item Conclusion: \fieldanswer{6.9in}{The whole number is odd.}
+\end{itemize}
+\vfill
+\instructornote{Model the same routine each time: locate the condition first, then state what must follow. For ``unless $p$, $q$,'' rewrite it as ``if not $p$, then $q$.''}
+
+\lessonpage{Sufficient and necessary conditions}{One-way versus two-way information}
+For $p\rightarrow q$:
+\begin{itemize}
+  \item $p$ is \textbf{sufficient} for $q$: whenever $p$ holds, $q$ must hold.
+  \item $q$ is \textbf{necessary} for $p$: $p$ cannot hold without $q$.
+\end{itemize}
+\vfill
+Let $p$ be ``An integer is divisible by $6$'' and $q$ be ``The integer is even.''
+\begin{enumerate}
+  \item Is $p\rightarrow q$ true?\response[0.45in]{Yes. Every multiple of $6$ is even.}
+  \item Is $q\rightarrow p$ true?\response[0.45in]{No. For example, $2$ is even but is not divisible by $6$.}
+  \item Complete: Being divisible by $6$ is \fieldanswer{1.2in}{sufficient} for being even; being even is \fieldanswer{1.2in}{necessary} for being divisible by $6$.
+\end{enumerate}
+\vfill
+\instructornote{This example cleanly exposes the common reversal: being even is necessary for divisibility by $6$, not sufficient.}
+
+\lessonpage{Converse, inverse, contrapositive}{Three related statements}
+Start with a conditional $p\rightarrow q$.
+\begin{center}
+\begin{tabular}{l c l}
+\textbf{Converse} & $q\rightarrow p$ & reverse the direction\\[0.55em]
+\textbf{Inverse} & $\neg p\rightarrow\neg q$ & negate both statements\\[0.55em]
+\textbf{Contrapositive} & $\neg q\rightarrow\neg p$ & reverse and negate both
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Important relationship.}\quad A conditional and its contrapositive always have the same truth value. A conditional and its converse do not necessarily agree.
+\instructornote{Students often swap the labels inverse and contrapositive. Encourage the two-step verbal recipe, not memorization by position.}
+
+\lessonpage{A four-way translation}{Keep the dictionary fixed}
+Let $p$ be ``A number is divisible by $8$'' and $q$ be ``The number is even.''
+\par\vspace{0.2in}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+Original $p\rightarrow q$ & If a number is divisible by $8$, then it is even.\\[1em]
+Converse $q\rightarrow p$ & \fieldanswer{6.6in}{If a number is even, then it is divisible by $8$.}\\[1em]
+Inverse $\neg p\rightarrow\neg q$ & \fieldanswer{6.6in}{If a number is not divisible by $8$, then it is not even.}\\[1em]
+Contrapositive $\neg q\rightarrow\neg p$ & \fieldanswer{6.6in}{If a number is not even, then it is not divisible by $8$.}
+\end{tabularx}
+\vfill
+\textbf{Which of these statements is guaranteed true by the original?}
+\response[0.55in]{The original conditional and its contrapositive.}
+\instructornote{A counterexample to the converse is $2$: it is even but not divisible by $8$. The same $2$ also disproves the inverse.}
+
+\lessonpage{Why the contrapositive works}{Compare the same cases}
+The conditional $p\rightarrow q$ and its contrapositive $\neg q\rightarrow\neg p$ agree in every row.
+\begin{center}
+\begin{tabular}{c c|c|c c|c}
+$p$ & $q$ & $p\rightarrow q$ & $\neg q$ & $\neg p$ & $\neg q\rightarrow\neg p$\\\hline
+$T$ & $T$ & \answer{$T$} & $F$ & $F$ & \answer{$T$}\\
+$T$ & $F$ & \answer{$F$} & $T$ & $F$ & \answer{$F$}\\
+$F$ & $T$ & \answer{$T$} & $F$ & $T$ & \answer{$T$}\\
+$F$ & $F$ & \answer{$T$} & $T$ & $T$ & \answer{$T$}
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Conclusion.}\quad $p\rightarrow q\equiv\neg q\rightarrow\neg p$.
+\writein[0.55in]
+\instructornote{This is a new use of a truth table: establish an equivalence involving the new conditional operator, not repeat 1.1a's connective tables.}
+
+\lessonpage{Biconditionals}{A two-way guarantee}
+The \emph{biconditional} $p\leftrightarrow q$ means ``$p$ if and only if $q$.'' It is true exactly when $p$ and $q$ have the same truth value.
+\begin{center}
+\begin{tabular}{c c|c}
+$p$ & $q$ & $p\leftrightarrow q$\\\hline
+$T$ & $T$ & \answer{$T$}\\
+$T$ & $F$ & \answer{$F$}\\
+$F$ & $T$ & \answer{$F$}\\
+$F$ & $F$ & \answer{$T$}
+\end{tabular}
+\end{center}
+\vfill
+\[p\leftrightarrow q\equiv(p\rightarrow q)\land(q\rightarrow p).\]
+\textbf{Example.}\quad An integer is even if and only if its remainder on division by $2$ is $0$.
+\instructornote{The biconditional claims both directions. Test it by splitting it into two implications.}
+
+\lessonpage{Precedence}{Read a formula before evaluating it}
+Unless parentheses say otherwise, use this order:
+\par\vspace{0.2in}
+\begin{center}
+\begin{tabular}{c c l}
+1 & $\neg$ & negation\\
+2 & $\land$ & conjunction\\
+3 & $\lor$ & disjunction\\
+4 & $\rightarrow$ & conditional\\
+5 & $\leftrightarrow$ & biconditional
+\end{tabular}
+\end{center}
+$\oplus$ has no default place in this order: it is built from the other connectives,
+\[p\oplus q\equiv(p\lor q)\land\neg(p\land q).\]
+Always use parentheses to make the scope of an exclusive-or explicit.
+\vfill
+\par\vspace{0.15in}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+$\neg p\lor q\rightarrow r$ is read as & $((\neg p)\lor q)\rightarrow r$\\[1.2em]
+$(p\lor q)\rightarrow r$ is different because & the parentheses change the left side of the conditional.
+\end{tabularx}
+\vfill
+\textbf{Add parentheses to show the default parsing:}\quad $p\land q\lor r\rightarrow s$.
+\response[0.55in]{$((p\land q)\lor r)\rightarrow s$.}
+\vfill
+\instructornote{Do not assign $\oplus$ a precedence level. It is defined using the other connectives, so require parentheses whenever it appears in a compound expression.}
+
+\lessonpage{A conditional truth table}{Worked example with intermediate columns}
+Work through $(p\lor\neg q)\rightarrow(\neg p\land\neg q)$ one column at a time.
+\begin{center}
+\begin{tabular}{c c|c|c|c|c}
+$p$ & $q$ & $\neg q$ & $p\lor\neg q$ & $\neg p\land\neg q$ & final\\\hline
+$T$ & $T$ & $F$ & $T$ & $F$ & $F$\\
+$T$ & $F$ & $T$ & $T$ & $F$ & $F$\\
+$F$ & $T$ & $F$ & $F$ & $F$ & $T$\\
+$F$ & $F$ & $T$ & $T$ & $T$ & $T$
+\end{tabular}
+\end{center}
+\vfill
+\textbf{Why are the first two rows false?}
+In both rows, the left side of the conditional is true and the right side is false.
+\instructornote{Model evaluating each intermediate column before evaluating the final conditional.}
+
+\lessonpage{Try a three-variable truth table}{Set up the structure first}
+Complete the truth table for $(p\land\neg q)\rightarrow r$.
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{|c|c|c||c|c||c|}
+\hline
+$p$ & $q$ & $r$ & $\neg q$ & $p\land\neg q$ & $(p\land\neg q)\rightarrow r$\\\hline
+\rule{0pt}{1.6em}\answer{$T$} & \answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$F$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$T$} & \answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$T$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$F$}\\\hline
+\rule{0pt}{1.6em}\answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$F$} & \answer{$T$} & \answer{$F$} & \answer{$F$} & \answer{$F$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$F$} & \answer{$F$} & \answer{$T$} & \answer{$T$} & \answer{$F$} & \answer{$T$}\\\hline
+\rule{0pt}{1.6em}\answer{$F$} & \answer{$F$} & \answer{$F$} & \answer{$T$} & \answer{$F$} & \answer{$T$}\\\hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1.35}
+\vfill
+\textbf{Row count.}\quad If a truth table has $n$ propositional variables, how can you calculate the number of rows it needs? How many rows does this table need?
+\response[0.75in]{A truth table with $n$ variables has $2^n$ rows. This table has $2^3=8$ rows.}
+\instructornote{The student edition stays blank for live completion; use the completed table here to check each intermediate column.}
+
+\lessonpage{Translate carefully}{Make the direction visible}
+\begin{enumerate}
+\item ``A warrior may enter the Kingdom of Fife only if the warrior presents the Crystal Key.''
+\begin{itemize}
+  \item Let $p$: \fieldanswer{3.0in}{The warrior may enter the Kingdom of Fife.} \quad Let $q$: \fieldanswer{3.0in}{The warrior presents the Crystal Key.}
+  \item Symbolic form: \fieldanswer{2.0in}{$p\rightarrow q$}
+\end{itemize}
+\item ``A real number has a reciprocal if and only if it is not $0$.''
+\begin{itemize}
+  \item Let $p$: \fieldanswer{3.0in}{The real number has a reciprocal.} \quad Let $q$: \fieldanswer{3.0in}{The real number is not $0$.}
+  \item Symbolic form: \fieldanswer{2.0in}{$p\leftrightarrow q$}
+\end{itemize}
+\end{enumerate}
+\vfill
+\instructornote{For ``only if,'' $p$ is on the left of $\rightarrow$. For ``if and only if,'' confirm that both directions are intended.}
+
+\lessonpage{Exit ticket}{Show the direction}
+Let $p$ be ``A function is differentiable at $a$'' and $q$ be ``The function is continuous at $a$.''
+\begin{enumerate}
+  \item Write the contrapositive of $p\rightarrow q$.\ifinstructor\par\textcolor{accent}{\textbf{If the function is not continuous at $a$, then it is not differentiable at $a$.}}\fi
+  \item Is the converse true in general?\ifinstructor\par\textcolor{accent}{\textbf{No. For example, $f(x)=|x|$ is continuous but not differentiable at $0$.}}\fi
+  \item What is one difference between $p\rightarrow q$ and $p\leftrightarrow q$?\ifinstructor\par\textcolor{accent}{\textbf{The biconditional requires both directions; the conditional requires only $p\rightarrow q$.}}\fi
+\end{enumerate}
+\ifinstructor\writein[0.45in]\else\writein[1.7in]\fi
+\instructornote{This exit ticket checks both a symbolic transformation and an understanding that a converse needs independent justification.}
+\end{document}

@@ -1,0 +1,23 @@
+diff --git a/src/gnome-calculator.vala b/src/gnome-calculator.vala
+--- a/src/gnome-calculator.vala
++++ b/src/gnome-calculator.vala
+@@ -179,6 +179,7 @@ public class Calculator : Adw.Application
+     protected override void shutdown ()
+     {
+         var window = last_opened_window;
++        window.save_history_tape ();
+         var converter = window.converter;
+         var buttons = window.buttons;
+ 
+diff --git a/src/math-window.vala b/src/math-window.vala
+--- a/src/math-window.vala
++++ b/src/math-window.vala
+@@ -372,7 +372,7 @@ public class MathWindow : Adw.ApplicationWindow
+     }
+ 
+     /* Walk HistoryView entries and serialise to GSettings a(ss). */
+-    private void save_history_tape ()
++    public void save_history_tape ()
+     {
+         var settings = new Settings ("org.gnome.calculator");
+         var builder = new VariantBuilder (new VariantType ("a(ss)"));

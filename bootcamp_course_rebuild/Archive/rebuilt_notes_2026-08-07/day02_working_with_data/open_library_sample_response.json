@@ -1,0 +1,21 @@
+{
+  "numFound": 3,
+  "start": 0,
+  "docs": [
+    {
+      "title": "Into the Wild",
+      "author_name": ["Jon Krakauer"],
+      "first_publish_year": 1996
+    },
+    {
+      "title": "A Walk in the Woods",
+      "author_name": ["Bill Bryson"],
+      "first_publish_year": 1998
+    },
+    {
+      "title": "Wild",
+      "author_name": ["Cheryl Strayed"],
+      "first_publish_year": 2012
+    }
+  ]
+}

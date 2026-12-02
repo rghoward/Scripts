@@ -71,3 +71,45 @@ Pods/
 
 # Gradescope grading coordinator runtime data
 /gradescope grading coordinator/data/
+
+# Separate repositories (commit and push from their own folders)
+/cs2050-online/
+/jic-3353/
+/ta-hiring/
+
+# Private student evaluations, research records, and exam materials
+/Milestone_Presentation_Peer_Evaluation_Summary.csv
+/Team Peer Evaluation Documents*/
+/Team_Peer_Evaluation_Documents.zip
+/interview quote project/
+/2316/
+/CS2050 Exam 3 - Two Versions/
+
+# Local credentials and browser network captures
+.env
+.env.*
+!.env.example
+*.har
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary document previews and compiler output
+/tmp/
+/2050 note rebuild/tmp/
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# GNOME Calculator: reproducible downloads and generated build files
+/gnome-calculator-macos/upstream/
+/gnome-calculator-macos/source-*/
+/gnome-calculator-macos/build-*/
+/gnome-calculator-macos/staging/
+/gnome-calculator-macos/help-test/
+/gnome-calculator-macos/logs-build.txt
+
+# Jupyter autosave copies
+.ipynb_checkpoints/

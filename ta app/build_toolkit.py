@@ -42,7 +42,7 @@ FEATURES = (
 HEADER = """// ==UserScript==
 // @name         GT TA Hiring Toolkit
 // @namespace    https://gatech.edu/
-// @version      2.23.1
+// @version      2.25.3
 // @description  Unified dashboards, search, ranking tools, student details, and styling for the GT TA Hiring application.
 // @match        https://ta-app.cc.gatech.edu/*
 // @grant        GM_xmlhttpRequest

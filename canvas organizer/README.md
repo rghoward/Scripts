@@ -32,6 +32,10 @@ The script runs on the Georgia Tech Canvas dashboard, All Courses page, and the 
 
 On a course's **People** page, the script adds a modern roster workspace above Canvas's existing table. Search across the displayed roster, filter by one or more roles, and click a column heading to sort. **Export visible people to CSV** downloads the currently filtered rows with Name, Login ID, SIS ID, Section, Role, Last Activity, and Total Activity; profile and management columns are intentionally excluded.
 
+## Groups and CATME
+
+On a course's **Groups** page, choose a group set and select **Download CATME CSV**. The download uses CATME's `first,last,email,id,team` columns: Canvas group names become team names, `id` is the portion of the email address before `@` with punctuation removed for CATME compatibility, and the course name is included in the downloaded filename. It includes assigned group members from that selected group set; unassigned students are not included because CATME requires a team value.
+
 Search words can be in any order and can come from different fields. For example, `summer 2025 discrete math` finds discrete-math courses from Summer 2025. Use quotes for an exact phrase (`"discrete math"`) and a leading minus to exclude a word (`summer 2025 -sandbox`).
 
 Field searches include `course:`, `name:`, `nickname:`, `term:` or `semester:`, `role:`, `published:`, `status:` or `enrollment:`, and `favorite:`. Examples: `term:"Summer 2025" course:"discrete math"` and `role:Teacher -status:past`.

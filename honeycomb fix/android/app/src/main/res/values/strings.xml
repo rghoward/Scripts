@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Honeycomb Family</string>
-    <string name="title_activity_main">Honeycomb Family</string>
-    <string name="package_name">com.o2bkids.honeycomb.family</string>
-    <string name="custom_url_scheme">com.o2bkids.honeycomb.family</string>
+    <string name="app_name">Honeycomb Family Native</string>
+    <string name="title_activity_main">Honeycomb Family Native</string>
+    <string name="package_name">com.o2bkids.honeycomb.family.native</string>
+    <string name="custom_url_scheme">com.o2bkids.honeycomb.family.native</string>
     <string name="push_notification_channel_id">family_updates</string>
     <string name="push_notification_channel_name">Family updates</string>
     <string name="push_topic">honeycomb-family-alerts-v1</string>

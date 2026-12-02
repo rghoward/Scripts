@@ -177,9 +177,9 @@
             const offered = rows.filter(row => row.status === 'Offered');
             const preferred = rows.filter(row => row.status === 'Preferred');
             const headTAs = rows.filter(row => row.status === 'Head TA');
-            // Head TAs consume an allocation slot, but remain outside the paid/new ratio.
+            // Authorized Head UTAs are separate from regular allocation (120+ students).
             const ratioStaff = [...accepted, ...offered];
-            const committed = [...headTAs, ...ratioStaff];
+            const committed = ratioStaff;
             const returning = ratioStaff.filter(row => row.taType === 'Returning').length;
             const newCount = ratioStaff.length - returning;
             const maximumReturning = Math.ceil(allocationInfo.allocation * 20 / 30);
@@ -187,11 +187,11 @@
             const remaining = Math.max(0, allocationInfo.allocation - committed.length);
             const issues = [];
             let level = 'OK';
-            if (headTAs.length + accepted.length > allocationInfo.allocation) {
-                issues.push(`Over allocation: ${headTAs.length + accepted.length} Head TAs or accepted TAs; ${allocationInfo.allocation} allotted`);
+            if (accepted.length > allocationInfo.allocation) {
+                issues.push(`Over allocation: ${accepted.length} accepted regular TAs; ${allocationInfo.allocation} allotted`);
                 level = 'Problem';
             } else if (committed.length > allocationInfo.allocation) {
-                issues.push(`Possible over-hire: ${committed.length} Head TAs, accepted TAs, or offers; ${allocationInfo.allocation} allotted`);
+                issues.push(`Possible over-hire: ${committed.length} accepted regular TAs or offers; ${allocationInfo.allocation} allotted`);
                 level = 'Problem';
             }
             if (returning > maximumReturning) {
@@ -203,7 +203,7 @@
                 level = 'Problem';
             }
             if (preferred.length > remaining) {
-                issues.push(`Preferred-list advisory: ${preferred.length} preferred candidates; ${remaining} spots remain after Head TAs, accepted TAs, and offers`);
+                issues.push(`Preferred-list advisory: ${preferred.length} preferred candidates; ${remaining} spots remain after accepted regular TAs and offers`);
                 if (level === 'OK') level = 'Advisory';
             }
             return {
@@ -268,13 +268,13 @@
 
     function downloadXlsx(summaries, records, semester) {
         const summaryHeaders = [
-            'Course', 'Allocation', 'Head TAs (counted)', 'Accepted', 'Offered', 'Head TAs + Accepted + Offered',
+            'Course', 'Allocation', 'Head TAs (separate)', 'Accepted', 'Offered', 'Regular TAs: Accepted + Offered',
             'Preferred (not yet staffed)', 'Returning / Paid Committed', 'Returning / Paid Maximum',
             'New / Unpaid Committed', 'New / Unpaid Minimum When Filled', 'Remaining', 'Status', 'Details'
         ];
         const summaryRows = [
             xlsxRow([`${semester} staffing summary`], 1, 1),
-            xlsxRow(['Head TAs, Accepted TAs, and Offered TAs count as staffed/committed against the allocation. Preferred candidates are not yet staffed and create advisories only. Returning means paid; New means unpaid for ratio planning. Head TAs are excluded only from the paid/new ratio calculation; Pending candidates are also excluded.'], 2),
+            xlsxRow(['Accepted and Offered regular TAs count against the allocation. Authorized Head UTAs are additional for courses with 120+ students; eligibility and Head UTA limits are not verified here. Senior UTAs count against the allocation. Preferred candidates create advisories only; Pending candidates are excluded. Ratio estimates assume Returning means paid and New means unpaid, and a UTA-only allocation at the full 1:20 staffing level. Confirm paid status, course type, limits, and rounding with the program.'], 2),
             xlsxRow(summaryHeaders, 3, 1),
             ...summaries.map((summary, index) => xlsxRow([
                 summary.course, summary.allocation, summary.headTAs, summary.accepted, summary.offered,

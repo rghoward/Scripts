@@ -4,7 +4,7 @@ android {
     namespace "com.o2bkids.honeycomb.family"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.o2bkids.honeycomb.family"
+        applicationId "com.o2bkids.honeycomb.family.native"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 6
@@ -61,8 +61,10 @@ apply from: 'capacitor.build.gradle'
 
 try {
     def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
+    if (servicesJSON.text.contains('"package_name": "com.o2bkids.honeycomb.family.native"')) {
         apply plugin: 'com.google.gms.google-services'
+    } else {
+        logger.info("google-services.json has no Honeycomb Family Native client. Push Notifications are disabled for this separate beta app.")
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")

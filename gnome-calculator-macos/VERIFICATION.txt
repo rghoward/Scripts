@@ -1,0 +1,51 @@
+Superseded for runtime packaging by STANDALONE-VERIFICATION.txt.
+The installed app is now independent of Homebrew.
+
+GNOME Calculator macOS verification — 2026-11-29
+
+Installed: /Users/rhoward46/Applications/GNOME Calculator.app
+Release: 51.1
+Source: https://gitlab.gnome.org/GNOME/gnome-calculator.git
+Commit: d1a7676dfd93507b12fd5362439a386daa57a345
+Architecture: ARM64 Mach-O (launcher and calculator)
+Toolkit: Homebrew GTK 4.24.2, macos backend; libadwaita 1.10.0
+Math libraries: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1
+
+Port investigation: MacPorts 46.1_1 recipe reviewed before modifications.
+An older GTK3 ARM64 /opt/local/bin/gnome-calculator was found and left intact.
+New app uses Homebrew, not MacPorts, libraries.
+
+Final automated verification:
+- Seven upstream core/metadata test targets PASS, no test log helper.
+- Optional upstream gci-entry-controller UI target PASS with test-only helper
+  for exactly one GTK macOS frame-timing warning. First raw failure retained.
+- Twelve independent accuracy checks PASS (see logs/accuracy.log).
+- 89 original files across lib/, libmpfr/, and gcalc/ are byte-identical.
+- Application signature: locally ad-hoc signed; strict/deep verification PASS.
+
+Observed native UI verification:
+- Basic, Advanced, Financial, Programming, Keyboard, Conversion modes opened.
+- Dark appearance displayed correctly, following current macOS appearance.
+- Retina: saved logical window size 360x616; observed screenshot 720x1232.
+- Live keyboard calculation 2+2 produced 4 and a visible history entry.
+- Quit, then relaunch restored the 2+2 = 4 history row.
+
+Source changes: history-on-quit.patch invokes the existing upstream history
+save on application shutdown. offline-help.patch uses the native launcher's
+file URI to display the original manual in the default browser. Homebrew
+yelp-tools rendered 1,221 HTML pages including aliases in 37 languages.
+All local manual links and assets were checked. F1 was tested in the final
+app and opened the offline Calculator Help index in Firefox. The original
+upstream clone remains clean.
+No mathematical engine changes. Generated build source: /Users/rhoward46/Desktop/my stuff/gnome-calculator-macos/source-51.1-lw8a2D
+
+Runtime: keep the Homebrew dependencies installed. No Linux environment,
+X server, virtual machine, Docker, or remote execution is involved.
+Rebuild: ./build.sh
+Another release: ./build.sh TAG
+
+Remaining scope limits: GUI modes were opened and inspected; exhaustive
+manual interaction with every individual control was not performed. Live
+exchange-rate availability depends on the upstream providers and network;
+the upstream currency fixtures passed. Help defaults to the English manual;
+rendered translations are bundled as well. See README.txt for details.

@@ -133,7 +133,7 @@
 // ==UserScript==
 // @name         Honeycomb Family Dashboard 2.0
 // @namespace    https://honeycomb.o2bkids.com/
-// @version      2.11.6
+// @version      2.12.0
 // @description  Modern Honeycomb family dashboard with timeline, photos, favorites, reports, badges, statistics, downloads, and auto-refresh.
 // @match        https://honeycomb.o2bkids.com/*
 // @grant        none
@@ -164,9 +164,13 @@
   const BADGE_PAGE_SIZE = 25;
   const PHOTO_CACHE_THUMB_PER_CHILD = 25;
   const PHOTO_CACHE_HISTORY_PER_CHILD = 100;
-  const PHOTO_PREFETCH_AHEAD = 5;
-  const PHOTO_PREFETCH_BEHIND = 2;
-  const PHOTO_PREFETCH_CONCURRENCY = 2;
+  // Full-size photos are deliberately fetched only after the active photo is
+  // on screen.  More aggressive background prefetching competes with the
+  // viewer on mobile connections and makes the photo the parent selected feel
+  // slower than loading it directly.
+  const PHOTO_PREFETCH_AHEAD = 1;
+  const PHOTO_PREFETCH_BEHIND = 0;
+  const PHOTO_PREFETCH_CONCURRENCY = 1;
 
   const STORAGE = {
     theme: 'hcfd2-theme',
@@ -202,7 +206,7 @@
     children: [],
     selectedChildId: localStorage.getItem(STORAGE.child) || null,
     tab: 'home',
-    theme: ['light', 'dark', 'system', 'time'].includes(localStorage.getItem(STORAGE.theme))
+    theme: ['light', 'dark', 'system'].includes(localStorage.getItem(STORAGE.theme))
       ? localStorage.getItem(STORAGE.theme)
       : 'system',
     autoRefresh: localStorage.getItem(STORAGE.autoRefresh) !== 'false',
@@ -244,7 +248,6 @@
   let app = null;
   let cacheSaveTimer = null;
   let newItemTimer = null;
-  let themeTimer = null;
   let photoCacheSync = null;
   let photoCacheNeedsResync = false;
   let viewerUpdateToken = 0;
@@ -262,6 +265,7 @@
   const galleryObjectUrls = new Set();
   const badgeObjectUrls = new Set();
   const reportDetailCache = new Map();
+  const viewerMomentDetailCache = new Map();
 
   init();
 
@@ -443,7 +447,10 @@
     ]);
 
     const newReports = flattenGroups(reports.Data);
-    const newMoments = flattenGroups(moments.Data);
+    // Clean both new responses and retained cache entries. Without this,
+    // sibling photos delivered by an older response can survive a refresh.
+    const newMoments = flattenGroups(moments.Data).filter(moment => momentBelongsToChild(moment, childId));
+    const existingMoments = current.moments.filter(moment => momentBelongsToChild(moment, childId));
 
     let addedReports = [];
     let addedMoments = [];
@@ -458,7 +465,7 @@
 
     state.data.set(childId, {
       reports: dedupe([...current.reports, ...newReports], 'DailyReportId'),
-      moments: dedupe([...current.moments, ...newMoments], 'DailyMomentId'),
+      moments: dedupe([...existingMoments, ...newMoments], 'DailyMomentId'),
       badges: Array.isArray(badges.Data) ? badges.Data : current.badges,
       allBadges: mergeBadgeCatalog(
         Array.isArray(badges.Data) ? badges.Data : current.badges,
@@ -494,6 +501,29 @@
     const json = await response.json();
     if (!json.Success) throw new Error(extractApiError(json, `${url} returned an error.`));
     return json;
+  }
+
+  async function verifyViewerMomentOwner(moment, childId) {
+    const key = `${childId}:${moment?.DailyMomentId}`;
+    if (viewerMomentDetailCache.has(key)) return viewerMomentDetailCache.get(key);
+    try {
+      const response = await fetch(`/api/daily-moment/${encodeURIComponent(moment.DailyMomentId)}/${encodeURIComponent(childId)}`, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) return moment;
+      const json = await response.json();
+      const detail = json?.Success ? json.Data : null;
+      if (!detail) return moment;
+      const detailChildId = detail.ChildID || detail.Child?.ChildID;
+      if (detailChildId && String(detailChildId) !== String(childId)) return null;
+      const verified = { ...moment, ...detail };
+      viewerMomentDetailCache.set(key, verified);
+      return verified;
+    } catch {
+      // Offline viewing remains available from the sanitized local cache.
+      return moment;
+    }
   }
 
   async function loadBadgeCatalog(childId) {
@@ -589,7 +619,6 @@
             <button data-action="auto">${state.autoRefresh ? '● Auto-refresh on' : '○ Auto-refresh off'}</button>
             <label><span>Theme</span><select data-action="theme" aria-label="Theme">
               <option value="system" ${state.theme === 'system' ? 'selected' : ''}>⚙ System</option>
-              <option value="time" ${state.theme === 'time' ? 'selected' : ''}>◷ Time of day</option>
               <option value="light" ${state.theme === 'light' ? 'selected' : ''}>☀ Light</option>
               <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>◐ Dark</option>
             </select></label>
@@ -602,7 +631,6 @@
           <button data-action="auto">${state.autoRefresh ? '● Auto' : '○ Auto'}</button>
           <select data-action="theme" aria-label="Theme" title="Choose dashboard theme">
             <option value="system" ${state.theme === 'system' ? 'selected' : ''}>⚙ System</option>
-            <option value="time" ${state.theme === 'time' ? 'selected' : ''}>◷ Time of day</option>
             <option value="light" ${state.theme === 'light' ? 'selected' : ''}>☀ Light</option>
             <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>◐ Dark</option>
           </select>
@@ -1257,17 +1285,17 @@
 
   function renderMobileTimelineItem(entry, showOwner) {
     if (entry.kind === 'photo') {
-      return `<button class="hcfd2-mobile-feed-item photo" data-photo-id="${attr(String(entry.item.DailyMomentId))}"><time>${html(shortTime(entry.timestamp))}</time><span class="hcfd2-feed-thumb"><img src="${attr(imageUrl(entry.item.Filename, 'moment-image-thumb'))}" alt=""></span><span><strong>${html(photoActivityLabel(entry.item))}</strong>${showOwner && entry.owner ? `<small>${html(entry.owner.FirstName || fullName(entry.owner))}</small>` : ''}</span></button>`;
+      return `<button class="hcfd2-mobile-feed-item photo" data-photo-id="${attr(String(entry.item.DailyMomentId))}" data-photo-owner="${attr(String(entry.owner?.ChildID || state.selectedChildId))}"><time>${html(shortTime(entry.timestamp))}</time><span class="hcfd2-feed-thumb"><img src="${attr(imageUrl(entry.item.Filename, 'moment-image-thumb'))}" alt=""></span><span><strong>${html(photoActivityLabel(entry.item))}</strong>${showOwner && entry.owner ? `<small>${html(entry.owner.FirstName || fullName(entry.owner))}</small>` : ''}</span></button>`;
     }
     const type = reportType(entry.item);
     const comments = reportComments(entry.item);
     const details = reportDetailRows(entry.item);
     const hasNote = reportHasNote(entry.item);
-    return `<details class="hcfd2-mobile-feed-item hcfd2-feed-report hcfd2-activity-${type}" data-report-detail="${attr(reportDetailKey(entry.item, entry.owner?.ChildID))}"><summary><time>${html(shortTime(entry.timestamp))}</time><span class="hcfd2-feed-icon">${reportIcon(type)}</span><span><strong>${html(reportTitle(entry.item))} ${reportNoteBadge(entry.item)}</strong>${showOwner && entry.owner ? `<small>${html(entry.owner.FirstName || fullName(entry.owner))}</small>` : ''}</span></summary><div class="hcfd2-feed-report-detail">${entry.item.ChildCondition ? `<p>${html(entry.item.ChildCondition)}</p>` : ''}${hasNote ? `<div class="hcfd2-report-comments"><strong>Comments</strong><span>${html(comments || 'Open to load this report’s note…')}</span></div>` : ''}${details || (!hasNote ? '<span class="hcfd2-empty-report-detail">No additional details were provided.</span>' : '')}</div></details>`;
+    return `<details class="hcfd2-mobile-feed-item hcfd2-feed-report hcfd2-activity-${type}" data-report-detail="${attr(reportDetailKey(entry.item, entry.owner?.ChildID))}"><summary><time>${html(shortTime(entry.timestamp))}</time><span class="hcfd2-feed-icon">${reportIcon(type, entry.item)}</span><span><strong>${html(reportTitle(entry.item))} ${reportNoteBadge(entry.item)}</strong>${showOwner && entry.owner ? `<small>${html(entry.owner.FirstName || fullName(entry.owner))}</small>` : ''}</span></summary><div class="hcfd2-feed-report-detail">${entry.item.ChildCondition ? `<p>${html(entry.item.ChildCondition)}</p>` : ''}${hasNote ? `<div class="hcfd2-report-comments"><strong>Comments</strong><span>${html(comments || 'Open to load this report’s note…')}</span></div>` : ''}${details || (!hasNote ? '<span class="hcfd2-empty-report-detail">No additional details were provided.</span>' : '')}</div></details>`;
   }
 
   function renderTimelineFilterSheet(scope) {
-    const types = [['all', 'All activity'], ['photos', 'Photos'], ['reports', 'Reports'], ['meal', 'Meals'], ['potty', 'Potty'], ['nap', 'Naps'], ['bottle', 'Bottles'], ['supplies', 'Supplies']];
+    const types = [['all', 'All activity'], ['photos', 'Photos'], ['reports', 'Reports'], ['meal', 'Meals'], ['bottle', 'Bottles'], ['diaper', 'Diapers'], ['potty', 'Potty'], ['nap', 'Naps'], ['supplies', 'Needs supplies'], ['message', 'Messages']];
     return `<div class="hcfd2-filter-backdrop" data-timeline-filter-backdrop><section class="hcfd2-filter-sheet" role="dialog" aria-modal="true" aria-label="Timeline filters"><div class="hcfd2-sheet-handle"></div><header><h2>Filter activity</h2><button data-timeline-filter-close aria-label="Close filters">×</button></header><div class="hcfd2-filter-body"><h3>Date range</h3>${renderPeriodButtons()}<h3>Child</h3>${renderTimelineScope(scope)}<h3>Activity type</h3><div class="hcfd2-filter-types">${types.map(([value, label]) => `<button class="${state.timelineType === value ? 'active' : ''}" data-timeline-type="${value}">${label}</button>`).join('')}</div><label class="hcfd2-filter-search"><span>Search</span><input data-search type="search" value="${attr(state.search)}" placeholder="Search activity…"></label></div></section></div>`;
   }
 
@@ -1311,11 +1339,11 @@
   }
 
   function renderMiniTimeline(entry) {
-    if (entry.kind === 'photo') return `<div class="hcfd2-mini-photo"><button data-photo-id="${attr(String(entry.item.DailyMomentId))}" aria-label="Open ${attr(photoTitle(entry.item))}"><img src="${attr(imageUrl(entry.item.Filename, 'moment-image-thumb'))}" alt=""></button><p><strong>${html(photoTitle(entry.item))}</strong><small>${html(shortDateTime(entry.timestamp))}</small></p></div>`;
+    if (entry.kind === 'photo') return `<div class="hcfd2-mini-photo"><button data-photo-id="${attr(String(entry.item.DailyMomentId))}" data-photo-owner="${attr(String(entry.owner?.ChildID || state.selectedChildId))}" aria-label="Open ${attr(photoTitle(entry.item))}"><img src="${attr(imageUrl(entry.item.Filename, 'moment-image-thumb'))}" alt=""></button><p><strong>${html(photoTitle(entry.item))}</strong><small>${html(shortDateTime(entry.timestamp))}</small></p></div>`;
     const type = reportType(entry.item);
     const comments = reportComments(entry.item);
     const hasNote = reportHasNote(entry.item);
-    return `<details class="hcfd2-activity-${type}" data-report-detail="${attr(reportDetailKey(entry.item, entry.owner?.ChildID))}"><summary><span>${reportIcon(type)}</span><p><strong>${html(reportTitle(entry.item))} ${reportNoteBadge(entry.item)}</strong><small>${html(entry.item.ChildCondition || shortDateTime(entry.timestamp))}</small></p></summary><div class="hcfd2-report-comments"><strong>Comments</strong><span>${html(comments || (hasNote ? 'Open to load this report’s note…' : 'No note was provided.'))}</span></div></details>`;
+    return `<details class="hcfd2-activity-${type}" data-report-detail="${attr(reportDetailKey(entry.item, entry.owner?.ChildID))}"><summary><span>${reportIcon(type, entry.item)}</span><p><strong>${html(reportTitle(entry.item))} ${reportNoteBadge(entry.item)}</strong><small>${html(entry.item.ChildCondition || shortDateTime(entry.timestamp))}</small></p></summary><div class="hcfd2-report-comments"><strong>Comments</strong><span>${html(comments || (hasNote ? 'Open to load this report’s note…' : 'No note was provided.'))}</span></div></details>`;
   }
 
   function renderTimelineItem(entry, showOwner = false) {
@@ -1325,7 +1353,7 @@
         <time>${html(shortTime(entry.timestamp))}</time>
         <div class="hcfd2-time-dot">📷</div>
         <div class="hcfd2-time-card">
-          <button class="hcfd2-time-photo" data-photo-id="${attr(String(moment.DailyMomentId))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" alt="${attr(photoTitle(moment))}"></button>
+          <button class="hcfd2-time-photo" data-photo-id="${attr(String(moment.DailyMomentId))}" data-photo-owner="${attr(String(entry.owner?.ChildID || state.selectedChildId))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" alt="${attr(photoTitle(moment))}"></button>
           <div><strong>${html(photoTitle(moment))}</strong>${showOwner && entry.owner ? `<span class="hcfd2-item-owner">${html(entry.owner.FirstName || fullName(entry.owner))}</span>` : ''}${moment.Lesson ? `<span>${html(moment.Lesson)}</span>` : ''}<small>${html(longDateTime(entry.timestamp))}</small></div>
         </div>
       </article>`;
@@ -1337,7 +1365,7 @@
     const hasNote = reportHasNote(report);
     return `<article class="hcfd2-time-item hcfd2-activity-${type} ${isNewItem('report', report.DailyReportId) ? 'hcfd2-new-item' : ''}">
       <time>${html(shortTime(entry.timestamp))}</time>
-      <div class="hcfd2-time-dot">${reportIcon(type)}</div>
+      <div class="hcfd2-time-dot">${reportIcon(type, report)}</div>
       <details class="hcfd2-time-card report hcfd2-timeline-report" data-report-detail="${attr(reportDetailKey(report, entry.owner?.ChildID))}"><summary><strong>${html(reportTitle(report))} ${reportNoteBadge(report)}</strong>${showOwner && entry.owner ? `<span class="hcfd2-item-owner">${html(entry.owner.FirstName || fullName(entry.owner))}</span>` : ''}${report.ChildCondition ? `<span>${html(report.ChildCondition)}</span>` : ''}<small>${html(longDateTime(entry.timestamp))}</small></summary><div class="hcfd2-feed-report-detail">${hasNote ? `<div class="hcfd2-report-comments"><strong>Comments</strong><span>${html(comments || 'Open to load this report’s note…')}</span></div>` : ''}${details || (!hasNote ? '<span class="hcfd2-empty-report-detail">No additional details were provided.</span>' : '')}</div></details>
     </article>`;
   }
@@ -1367,7 +1395,7 @@
     ].filter(Boolean);
     return `<section class="hcfd2-mobile-gallery-head"><div><span>${favoritesTab ? 'Saved photos' : 'Photo gallery'}</span><strong>${html(getSelectedChild()?.FirstName || fullName(getSelectedChild()))}</strong></div><button data-photo-filter-open aria-label="Filter photos">☷${activeFilters.length ? `<small>${activeFilters.length}</small>` : ''}</button></section>
       ${activeFilters.length ? `<div class="hcfd2-active-filters">${activeFilters.map(label => `<span>${html(label)}</span>`).join('')}</div>` : ''}
-      <section class="hcfd2-mobile-gallery">${groups.size ? [...groups.entries()].map(([day, photos]) => `<section><h2>${html(mobileTimelineDayLabel(day))}</h2><div>${photos.map(moment => `<button data-photo-id="${attr(String(moment.DailyMomentId))}" aria-label="Open ${attr(photoTitle(moment))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" data-photo-original="${attr(imageUrl(moment.Filename))}" alt="">${isFavorite(moment.DailyMomentId) ? '<span aria-label="Favorite">★</span>' : ''}</button>`).join('')}</div></section>`).join('') : `<div class="hcfd2-empty">${favoritesTab || state.photoFavoritesOnly ? 'No favorite photos match these filters.' : 'No photos match these filters.'}</div>`}</section>
+      <section class="hcfd2-mobile-gallery">${groups.size ? [...groups.entries()].map(([day, photos]) => `<section><h2>${html(mobileTimelineDayLabel(day))}</h2><div>${photos.map(moment => `<button data-photo-id="${attr(String(moment.DailyMomentId))}" data-photo-owner="${attr(String(state.selectedChildId))}" aria-label="Open ${attr(photoTitle(moment))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" data-photo-original="${attr(viewerImageUrl(moment.Filename))}" alt="">${isFavorite(moment.DailyMomentId) ? '<span aria-label="Favorite">★</span>' : ''}</button>`).join('')}</div></section>`).join('') : `<div class="hcfd2-empty">${favoritesTab || state.photoFavoritesOnly ? 'No favorite photos match these filters.' : 'No photos match these filters.'}</div>`}</section>
       ${favoritesTab ? '' : renderLoadMore(data, 'moments')}
       ${state.photoFiltersOpen ? renderPhotoFilterSheet(favoritesTab) : ''}`;
   }
@@ -1380,7 +1408,7 @@
   function photoCard(moment) {
     const favorite = isFavorite(moment.DailyMomentId);
     return `<article class="hcfd2-photo-card ${isNewItem('photo', moment.DailyMomentId) ? 'hcfd2-new-item' : ''}">
-      <button class="hcfd2-photo-main" data-photo-id="${attr(String(moment.DailyMomentId))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" data-photo-original="${attr(imageUrl(moment.Filename))}" alt="${attr(photoTitle(moment))}"></button>
+      <button class="hcfd2-photo-main" data-photo-id="${attr(String(moment.DailyMomentId))}" data-photo-owner="${attr(String(state.selectedChildId))}"><img src="${attr(imageUrl(moment.Filename, 'moment-image-thumb'))}" data-photo-original="${attr(viewerImageUrl(moment.Filename))}" alt="${attr(photoTitle(moment))}"></button>
       <button class="hcfd2-favorite ${favorite ? 'active' : ''}" data-favorite="${attr(String(moment.DailyMomentId))}" title="Favorite">${favorite ? '★' : '☆'}</button>
       <div class="hcfd2-photo-copy"><strong>${html(photoTitle(moment))}</strong>${moment.Lesson ? `<span>${html(moment.Lesson)}</span>` : ''}<small>${html(longDateTime(itemTimestamp(moment)))}</small><a href="${attr(imageUrl(moment.Filename))}" target="_blank" rel="noopener" download>Download</a></div>
     </article>`;
@@ -2011,7 +2039,7 @@
       });
     });
 
-    app.querySelectorAll('[data-photo-id]').forEach(button => button.addEventListener('click', () => openViewer(button.dataset.photoId)));
+    app.querySelectorAll('[data-photo-id]').forEach(button => button.addEventListener('click', () => openViewer(button.dataset.photoId, button.dataset.photoOwner)));
     app.querySelectorAll('[data-report-detail]').forEach(details => details.addEventListener('toggle', () => {
       if (details.open) void loadReportDetail(details.dataset.reportDetail, details);
     }));
@@ -2058,7 +2086,7 @@
   }
 
   function setTheme(theme) {
-    if (!['light', 'dark', 'system', 'time'].includes(theme)) return;
+    if (!['light', 'dark', 'system'].includes(theme)) return;
     state.theme = theme;
     localStorage.setItem(STORAGE.theme, state.theme);
     applyTheme();
@@ -2068,10 +2096,6 @@
   function resolvedTheme() {
     if (state.theme === 'system') {
       return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    if (state.theme === 'time') {
-      const hour = new Date().getHours();
-      return hour >= 7 && hour < 19 ? 'light' : 'dark';
     }
     return state.theme;
   }
@@ -2084,10 +2108,6 @@
     matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
       if (state.theme === 'system') applyTheme();
     });
-    clearInterval(themeTimer);
-    themeTimer = setInterval(() => {
-      if (state.theme === 'time') applyTheme();
-    }, 60 * 1000);
   }
 
   function toggleAutoRefresh() {
@@ -2299,11 +2319,13 @@
     }
   }
 
-function openViewer(photoId) {
-    let ownerId = state.selectedChildId;
+function openViewer(photoId, preferredOwnerId = state.selectedChildId) {
+    let ownerId = String(preferredOwnerId || state.selectedChildId);
     let ownerData = getSelectedData();
 
-    for (
+    if (state.data.has(ownerId)) ownerData = state.data.get(ownerId);
+
+    if (!ownerData?.moments.some(moment => String(moment.DailyMomentId) === String(photoId))) for (
         const [childId, childData]
         of state.data.entries()
     ) {
@@ -2329,16 +2351,20 @@ function openViewer(photoId) {
             )
             : visiblePhotosForChild(ownerData.moments, ownerId);
 
-    items = filterPeriod(
-        items,
-        state.period
-    ).filter(
-        moment =>
-            photoMatches(
-                moment,
-                state.search
-            )
-    );
+    // Today/Home is a summary, not a slideshow boundary. A photo opened
+    // there should continue through the child's loaded history.
+    if (state.tab !== 'home') {
+      items = filterPeriod(
+          items,
+          state.period
+      ).filter(
+          moment =>
+              photoMatches(
+                  moment,
+                  state.search
+              )
+      );
+    }
 
     let index = items.findIndex(
         moment =>
@@ -2393,7 +2419,7 @@ function openViewer(photoId) {
             '#hcfd2-viewer'
         );
 
-    const moment =
+    let moment =
         state.slideshow.items[
             state.slideshow.index
         ];
@@ -2402,11 +2428,22 @@ function openViewer(photoId) {
         return;
     }
 
+    const updateToken = ++viewerUpdateToken;
+    const verifiedMoment = await verifyViewerMomentOwner(moment, state.slideshow.ownerId);
+    if (updateToken !== viewerUpdateToken || viewer.hidden) return;
+    if (!verifiedMoment) {
+      viewer.hidden = true;
+      alert('This photo is not assigned to the selected child in Honeycomb. It was not opened.');
+      return;
+    }
+    moment = verifiedMoment;
+    state.slideshow.items[state.slideshow.index] = moment;
+
     const figure = viewer.querySelector('figure:not(.hcfd2-viewer-outgoing)');
     const image = figure.querySelector('img');
 
     const originalUrl =
-        imageUrl(moment.Filename);
+        viewerImageUrl(moment.Filename);
 
     const fallbackUrl =
         imageUrl(
@@ -2414,7 +2451,6 @@ function openViewer(photoId) {
             'moment-image-thumb'
         );
 
-    const updateToken = ++viewerUpdateToken;
     const outgoing = direction ? figure.cloneNode(true) : null;
     figure.classList.remove('hcfd2-viewer-loading-full');
     image.onload = null;
@@ -2842,7 +2878,13 @@ function openViewer(photoId) {
   }
 
   function visiblePhotosForChild(moments, childId) {
-    return (moments || []).filter(moment => !isPhotoHidden(moment, childId));
+    return (moments || []).filter(moment => momentBelongsToChild(moment, childId) && !isPhotoHidden(moment, childId));
+  }
+
+  function momentBelongsToChild(moment, childId) {
+    // A missing owner is not safe to show: cached data from an older app
+    // version could have been assembled from a sibling's response.
+    return Boolean(moment?.ChildID) && String(moment.ChildID) === String(childId || '');
   }
 
   function hiddenPhotoCountForChild(childId) {
@@ -3534,23 +3576,35 @@ function openViewer(photoId) {
   }
 
   function reportType(report) {
-    const text = normalize(`${report.GenericReportInfo || ''} ${report.ChildCondition || ''}`);
-    const typeId = Number(report.DailyReportTypeID);
-    if (/bottle|milk|oz/.test(text)) return 'bottle';
-    if (/nap|sleep/.test(text)) return 'nap';
-    if (typeId === 2 || /lunch|snack|breakfast|meal|ate/.test(text)) return 'meal';
-    if (typeId === 5 || /potty|pee|poop|dry|wet/.test(text)) return 'potty';
-    if (typeId === 6 || /suppl|wipes|clothes|diaper/.test(text)) return 'supplies';
+    const typeId = Number(report?.DailyReportTypeID);
+    const text = normalize(`${report?.GenericReportInfo || ''} ${report?.ChildCondition || ''}`);
+    const knownTypes = { 1: 'bottle', 2: 'meal', 3: 'nap', 4: 'diaper', 5: 'potty', 6: 'supplies', 7: 'message' };
+    if (knownTypes[typeId]) return knownTypes[typeId];
+    if (/suppl|wipes|clothes/.test(text)) return 'supplies';
+    if (/bottle|milk|\boz\b/.test(text)) return 'bottle';
+    if (/nap|sleep/.test(text) || report?.TimeEnd) return 'nap';
+    if (/lunch|snack|breakfast|meal|ate/.test(text)) return 'meal';
+    if (/diaper|\bdry\b|\bwet\b/.test(text)) return 'diaper';
+    if (/potty|pee|poop|bowel|stool|\bbm\b/.test(text)) return 'potty';
+    if (/message|comment|note|remark/.test(text) || reportHasNote(report)) return 'message';
     return 'general';
   }
 
-  function reportIcon(type) {
-    return ({ meal: '🍴', potty: '🚽', supplies: '🧺', nap: '😴', bottle: '🍼', general: '📋' })[type] || '📋';
+  function reportIcon(type, report = {}) {
+    if (type === 'meal') {
+      const meal = normalize(String(report.GenericReportInfo || ''));
+      if (meal.includes('breakfast')) return '🥞';
+      if (meal.includes('lunch')) return '🥪';
+      if (meal.includes('snack')) return '🍎';
+      return '🍴';
+    }
+    return ({ bottle: '🍼', diaper: '🩲', potty: '🚽', nap: '😴', supplies: '🧺', message: '📝', general: '📋' })[type] || '📋';
   }
 
   function reportTitle(report) {
-    if (report.GenericReportInfo) return String(report.GenericReportInfo).trim();
-    return ({ potty: 'Potty', nap: 'Nap', bottle: 'Bottle', supplies: 'Need Supplies', meal: 'Meal', general: 'Daily Report' })[reportType(report)];
+    const type = reportType(report);
+    if (type === 'meal' && report.GenericReportInfo) return String(report.GenericReportInfo).trim();
+    return ({ bottle: 'Bottle', diaper: 'Diaper', potty: 'Potty', nap: 'Nap', supplies: 'Needs supplies', message: 'Message', meal: 'Meal', general: 'Daily Report' })[type];
   }
 
   function photosByChildNewestFirst() {
@@ -3567,9 +3621,11 @@ function openViewer(photoId) {
 
   function persistentPhotoUrls() {
     const urls = new Set();
-    const cutoffKey = recentBusinessDayCutoffKey(5);
     photosByChildNewestFirst().forEach(photos => {
-      photos.filter(moment => dayKey(moment) >= cutoffKey).forEach(moment => urls.add(imageUrl(moment.Filename)));
+      // Original images can be several megabytes each.  Warming several days
+      // of them at startup starves the viewer's request queue, especially on
+      // cellular.  Keep the gallery responsive by warming only its tiny
+      // preview images; originals are loaded when a parent opens one.
       photos.slice(0, PHOTO_CACHE_THUMB_PER_CHILD).forEach(moment => urls.add(imageUrl(moment.Filename, 'moment-image-thumb')));
     });
     return urls;
@@ -3720,8 +3776,7 @@ function openViewer(photoId) {
     badgeObjectUrls.clear();
   }
 
-  async function photoResponse(moment, signal) {
-    const url = imageUrl(moment.Filename);
+  async function photoResponse(moment, signal, url = imageUrl(moment.Filename)) {
     if ('caches' in window) {
       const cache = await photoCache.open();
       const cached = await cache.match(url);
@@ -3737,7 +3792,7 @@ function openViewer(photoId) {
   }
 
   async function isPhotoLocallyReady(moment) {
-    const url = imageUrl(moment.Filename);
+    const url = viewerImageUrl(moment.Filename);
     if (photoObjectUrls.has(url)) return true;
     if (!('caches' in window)) return false;
     try {
@@ -3748,14 +3803,24 @@ function openViewer(photoId) {
     }
   }
 
-  async function photoDisplayUrl(moment, signal) {
-    const sourceUrl = imageUrl(moment.Filename);
+  async function photoDisplayUrl(moment) {
+    const sourceUrl = viewerImageUrl(moment.Filename);
     if (photoObjectUrls.has(sourceUrl)) return photoObjectUrls.get(sourceUrl);
-    const response = await photoResponse(moment, signal);
-    if (!response.ok) throw new Error(`Photo request failed (${response.status}).`);
-    const objectUrl = URL.createObjectURL(await response.blob());
-    photoObjectUrls.set(sourceUrl, objectUrl);
-    return objectUrl;
+    if ('caches' in window) {
+      const cache = await photoCache.open();
+      const cached = await cache.match(sourceUrl);
+      if (cached) {
+        void photoCache.touch(sourceUrl);
+        const objectUrl = URL.createObjectURL(await cached.blob());
+        photoObjectUrls.set(sourceUrl, objectUrl);
+        return objectUrl;
+      }
+    }
+    // Assigning the original URL straight to the image lets the WebView start
+    // decoding a progressive JPEG immediately.  Waiting for fetch().blob()
+    // first used to leave the viewer on its low-res placeholder until the
+    // entire file had downloaded.
+    return sourceUrl;
   }
 
   function prefetchViewerPhotos(direction) {
@@ -3775,7 +3840,7 @@ function openViewer(photoId) {
       if (targetIndex < 0 || targetIndex >= items.length) break;
       targets.push(items[targetIndex]);
     }
-    const keep = new Set([items[index], ...targets].map(moment => imageUrl(moment.Filename)));
+    const keep = new Set([items[index], ...targets].map(moment => viewerImageUrl(moment.Filename)));
     viewerPrefetchKeep = keep;
     for (const [sourceUrl, objectUrl] of photoObjectUrls) {
       if (!keep.has(sourceUrl)) {
@@ -3787,11 +3852,14 @@ function openViewer(photoId) {
     const worker = async () => {
       while (generation === viewerPrefetchGeneration && cursor < targets.length) {
         const moment = targets[cursor++];
-        const sourceUrl = imageUrl(moment.Filename);
+        const sourceUrl = viewerImageUrl(moment.Filename);
         const controller = new AbortController();
         viewerPrefetchControllers.add(controller);
         try {
-          await photoDisplayUrl(moment, controller.signal);
+          const response = await photoResponse(moment, controller.signal, sourceUrl);
+          if (!response.ok) throw new Error(`Photo request failed (${response.status}).`);
+          const objectUrl = URL.createObjectURL(await response.blob());
+          photoObjectUrls.set(sourceUrl, objectUrl);
           if (!viewerPrefetchKeep.has(sourceUrl) && photoObjectUrls.has(sourceUrl)) {
             URL.revokeObjectURL(photoObjectUrls.get(sourceUrl));
             photoObjectUrls.delete(sourceUrl);
@@ -3819,6 +3887,10 @@ function openViewer(photoId) {
     if (!filename) return '';
     const base = filename.startsWith('http') ? filename : `${location.origin}${filename}`;
     return preset ? `${base}?preset=${encodeURIComponent(preset)}` : base;
+  }
+
+  function viewerImageUrl(filename) {
+    return imageUrl(filename, 'moment-image-full');
   }
 
   function fullName(child) {
@@ -4070,7 +4142,12 @@ function openViewer(photoId) {
       const cached = JSON.parse(sessionStorage.getItem(STORAGE.cache) || 'null');
       if (!cached || cached.version !== 1 || !Array.isArray(cached.children) || !Array.isArray(cached.data) || !cached.children.length) return false;
       state.children = cached.children;
-      state.data = new Map(cached.data.map(([childId, childData]) => [String(childId), { ...emptyChildData(), ...childData }]));
+      state.data = new Map(cached.data.map(([childId, childData]) => {
+        const normalizedId = String(childId);
+        const restored = { ...emptyChildData(), ...childData };
+        restored.moments = (restored.moments || []).filter(moment => momentBelongsToChild(moment, normalizedId));
+        return [normalizedId, restored];
+      }));
       if (!state.children.some(child => String(child.ChildID) === state.selectedChildId)) {
         state.selectedChildId = String(state.children[0].ChildID);
       }
@@ -4226,20 +4303,20 @@ function openViewer(photoId) {
 
     style.textContent = `
         :root {
-            --h-accent: #f9b247;
-            --h-accent-strong: #d88710;
+            --h-accent: #ffb743;
+            --h-accent-strong: #b56c00;
 
-            --h-background: #fffaf0;
+            --h-background: #f8f6f1;
             --h-surface: #ffffff;
-            --h-surface-muted: #fff3d6;
+            --h-surface-muted: #f1ede5;
 
-            --h-text: #28231b;
-            --h-muted: #665f54;
-            --h-border: #ded6c8;
+            --h-text: #1c1b1f;
+            --h-muted: #625b71;
+            --h-border: #dedbd3;
 
             --h-shadow:
                 0 22px 60px
-                rgba(17, 24, 39, 0.22);
+                rgba(32, 38, 46, 0.18);
         }
 
         #hcfd2-overlay,
@@ -4261,9 +4338,9 @@ function openViewer(photoId) {
             gap: 9px !important;
             min-height: 48px !important;
             padding: 10px 15px !important;
-            border: 1px solid #c87808 !important;
+            border: 1px solid #b56c00 !important;
             border-radius: 999px !important;
-            background: #f9b247 !important;
+            background: #ffb743 !important;
             color: #2b210d !important;
             box-shadow: 0 8px 24px rgba(17, 24, 39, 0.28) !important;
             cursor: pointer !important;
@@ -4276,7 +4353,7 @@ function openViewer(photoId) {
         }
 
         #hcfd2-launcher:focus-visible {
-            outline: 3px solid rgba(249, 178, 71, 0.42) !important;
+            outline: 3px solid rgba(255, 183, 67, 0.42) !important;
             outline-offset: 3px !important;
         }
 
@@ -4307,17 +4384,17 @@ function openViewer(photoId) {
          * Dark-mode variable replacements.
          */
         #hcfd2-overlay.dark {
-            --h-background: #13171c;
-            --h-surface: #20252c;
-            --h-surface-muted: #2a3038;
+            --h-background: #20262e;
+            --h-surface: #29313a;
+            --h-surface-muted: #323c47;
 
-            --h-text: #f5f7fa;
-            --h-muted: #aeb7c4;
-            --h-border: #3b444f;
+            --h-text: #f4f1f4;
+            --h-muted: #c4c7c5;
+            --h-border: #46515d;
 
             --h-shadow:
                 0 22px 60px
-                rgba(0, 0, 0, 0.58);
+                rgba(0, 0, 0, 0.50);
         }
 
         /*
@@ -4333,11 +4410,11 @@ function openViewer(photoId) {
             color: var(--h-text);
 
             font-family:
-                Muli,
                 system-ui,
                 -apple-system,
                 BlinkMacSystemFont,
                 "Segoe UI",
+                Roboto,
                 sans-serif;
         }
 
@@ -5422,7 +5499,9 @@ function openViewer(photoId) {
         .hcfd2-activity-potty { --activity-color: #dceefe; --activity-strong: #2878b5; }
         .hcfd2-activity-nap { --activity-color: #ece5fa; --activity-strong: #7653b5; }
         .hcfd2-activity-bottle { --activity-color: #fde7ef; --activity-strong: #b84f76; }
+        .hcfd2-activity-diaper { --activity-color: #f8ebce; --activity-strong: #b56c00; }
         .hcfd2-activity-supplies { --activity-color: #e4f1ef; --activity-strong: #397f78; }
+        .hcfd2-activity-message { --activity-color: #e9e4f4; --activity-strong: #6750a4; }
         .hcfd2-activity-general { --activity-color: #edf0f4; --activity-strong: #667085; }
         .hcfd2-mini-timeline > :is(div,details)[class*="hcfd2-activity-"] { border-left: 4px solid var(--activity-strong); background: color-mix(in srgb, var(--activity-color) 72%, var(--h-surface)); }
         .hcfd2-mini-timeline > .hcfd2-mini-photo {
