@@ -170,7 +170,7 @@ test('GTID importer', async t => {
   await t.test('Not Gradable is neutral, excluded from missing counts, and skipped alongside other-section rows', async () => {
     const page = await fixture({ notGradable: true });
     try {
-      assert.match(await page.locator('[data-role="class-context"]').textContent(), /v2\.1\.0/);
+      assert.match(await page.locator('[data-role="class-context"]').textContent(), /v2\.2\.0/);
       const cards = page.locator('.ge-roster-table tbody tr');
       assert.equal(await cards.nth(5).getAttribute('data-ge-grade-state'), 'not-gradable');
       assert.match(await page.locator('[data-role="student-count"]').textContent(), /2 entered · 3 missing · 1 not gradable/);
@@ -181,7 +181,7 @@ test('GTID importer', async t => {
       await field(page, 'apply').click();
       await page.locator('.ge-importer').waitFor({ state: 'detached' });
       assert.deepEqual(await page.evaluate(() => window.events), [{ grade: 'A', date: '' }]);
-      await page.locator('.ge-student-tools button').click();
+      await page.locator('.ge-student-tools [data-action="missing-grades"]').click();
       assert.equal(await cards.nth(5).isHidden(), true);
       assert.equal(await page.locator('.ge-roster-table tr[data-ge-grade-state="missing"]:visible').count(), 2);
       assert.equal(await page.evaluate(() => window.saveCalls), 0);
@@ -193,7 +193,7 @@ test('GTID importer', async t => {
       await field(page, 'close').click();
       await page.evaluate(() => { const row = document.querySelectorAll('.ge-roster-table tbody tr')[3]; const select = row.querySelector('select'); select.value = ''; select.dispatchEvent(new Event('change', { bubbles: true })); });
       await page.waitForFunction(() => document.querySelectorAll('.ge-roster-table tbody tr')[3].dataset.geGradeState === 'locked');
-      await page.locator('.ge-student-tools button').click();
+      await page.locator('.ge-student-tools [data-action="missing-grades"]').click();
       assert.equal(await page.locator('.ge-roster-table tbody tr').nth(3).isHidden(), true);
       assert.match(await page.locator('[data-role="student-count"]').textContent(), /1 locked/);
     } finally { await page.close(); }
