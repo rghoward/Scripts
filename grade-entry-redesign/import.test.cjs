@@ -12,12 +12,12 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function fixture() {
+async function fixture({ notGradable = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const names = ['Alex Rivera', 'Jordan Lee', 'Morgan Chen', 'Sam Taylor', 'Casey Patel', 'Riley Brooks'];
   const rows = names.map((name, index) => {
     const grade = index === 1 ? 'B' : index >= 3 ? 'A' : '';
-    const control = index === 5 ? 'A' : `<grade gradetype="final"><dropdown><div class="dropdown-container"><select ng-model="row.grade" class="select-dropdown" ${index === 3 ? 'disabled' : ''}><option value=""></option>${(index === 4 ? ['S', 'U'] : ['A', 'B', 'C', 'D', 'F', 'I']).map(value => `<option ${grade === value ? 'selected' : ''}>${value}</option>`).join('')}</select></div></dropdown></grade>`;
+    const control = index === 5 ? (notGradable ? '<span ng-if="!row.gradable">Not Gradable</span>' : 'A') : `<grade gradetype="final"><dropdown><div class="dropdown-container"><select ng-model="row.grade" class="select-dropdown" ${index === 3 ? 'disabled' : ''}><option value=""></option>${(index === 4 ? ['S', 'U'] : ['A', 'B', 'C', 'D', 'F', 'I']).map(value => `<option ${grade === value ? 'selected' : ''}>${value}</option>`).join('')}</select></div></dropdown></grade>`;
     return `<tr><td data-name="personFullName"><span class="ng-hide" style="display:none">${name}</span><a class="personNameLink" data-crn="12345" data-term="202608">${name}</a></td><td data-name="bannerId">90000000${index + 1}</td><td data-name="grade">${control}</td><td data-name="lastAttendance"><input ng-model="row.lastAttendance" value="${index === 1 ? '11/01/2026' : ''}" ${index >= 3 ? 'disabled' : ''}></td></tr>`;
   }).join('');
   await page.setContent(`<html><body><form class="component-content"><xe-data-table table-id="finalGradeCourseRosterDetail"><div class="table-main"><table><tbody>${rows}</tbody></table></div><div class="results-container">Records Found: 6</div></xe-data-table><button type="submit" id="saveButton" disabled>Save</button></form></body></html>`);
@@ -165,6 +165,36 @@ test('GTID importer', async t => {
       await previewText(page, 'invalid,A\n900000001,B');
       assert.equal(await field(page, 'headers').isChecked(), false);
       assert.match(await field(page, 'message').textContent(), /1 ready · 1 skipped/);
+    } finally { await page.close(); }
+  });
+  await t.test('Not Gradable is neutral, excluded from missing counts, and skipped alongside other-section rows', async () => {
+    const page = await fixture({ notGradable: true });
+    try {
+      const cards = page.locator('.ge-roster-table tbody tr');
+      assert.equal(await cards.nth(5).getAttribute('data-ge-grade-state'), 'not-gradable');
+      assert.match(await page.locator('[data-role="student-count"]').textContent(), /2 entered · 3 missing · 1 not gradable/);
+      await previewText(page, 'GTID,Grade\n900000001,A\n999999999,B\n900000006,F');
+      assert.match(await field(page, 'message').textContent(), /1 ready · 2 skipped/);
+      assert.match(await field(page, 'preview-table').textContent(), /Not Gradable/);
+      assert.match(await field(page, 'preview-table').textContent(), /not in this class/);
+      await field(page, 'apply').click();
+      await page.locator('.ge-importer').waitFor({ state: 'detached' });
+      assert.deepEqual(await page.evaluate(() => window.events), [{ grade: 'A', date: '' }]);
+      await page.locator('.ge-student-tools button').click();
+      assert.equal(await cards.nth(5).isHidden(), true);
+      assert.equal(await page.locator('.ge-roster-table tr[data-ge-grade-state="missing"]:visible').count(), 2);
+      assert.equal(await page.evaluate(() => window.saveCalls), 0);
+    } finally { await page.close(); }
+  });
+  await t.test('locked empty grades are not counted as actionable missing grades', async () => {
+    const page = await fixture();
+    try {
+      await field(page, 'close').click();
+      await page.evaluate(() => { const row = document.querySelectorAll('.ge-roster-table tbody tr')[3]; const select = row.querySelector('select'); select.value = ''; select.dispatchEvent(new Event('change', { bubbles: true })); });
+      await page.waitForFunction(() => document.querySelectorAll('.ge-roster-table tbody tr')[3].dataset.geGradeState === 'locked');
+      await page.locator('.ge-student-tools button').click();
+      assert.equal(await page.locator('.ge-roster-table tbody tr').nth(3).isHidden(), true);
+      assert.match(await page.locator('[data-role="student-count"]').textContent(), /1 locked/);
     } finally { await page.close(); }
   });
   await t.test('partial roster cannot import; cancel never writes', async () => {

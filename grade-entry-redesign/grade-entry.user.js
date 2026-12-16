@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Georgia Tech — Better Faculty Grade Entry
 // @namespace    local.grade-entry
-// @version      2.0.0
+// @version      2.0.1
 // @description  Current-term course dashboard, search, and prominent grading status filters.
 // @match        https://*.gatech.edu/FacultySelfService/*
 // @homepageURL  https://github.com/rghoward/Scripts/tree/main/grade-entry-redesign
@@ -289,6 +289,16 @@
     const count=Number(grid.querySelector('.results-container')?.textContent.match(/[\d,]+/)?.[0]?.replaceAll(',',''));
     return Number.isInteger(count)&&count>0&&rosterRows(grid).length===count&&!normalize(grid.querySelector('.search-container input')?.value);
   }
+  function studentGradeState(row,grid){
+    const key=grid.getAttribute('table-id').startsWith('midterm')?'gradeMidTerm':'grade';
+    const cell=row.querySelector(`[data-name="${key}"]`),control=gradeControl(row);
+    const text=cardFieldText(row,key);
+    // A displayed status is not a grade, even though it is nonempty text.
+    if(cell?.querySelector('[ng-if="!row.gradable"],[data-ng-if="!row.gradable"]')||(!control&&/\bnot\s+grad(?:e)?able\b/i.test(text)))return 'not-gradable';
+    const value=control?control.value:text;
+    if(value&&!value.startsWith('?'))return 'done';
+    return !control||control.disabled?'locked':'missing';
+  }
   function importPlan(grid,records,iso){
     const students=new Map(), counts=new Map();
     rosterRows(grid).forEach(row=>{const id=studentKey(row);if(!students.has(id))students.set(id,[]);students.get(id).push(row);});
@@ -299,6 +309,7 @@
       if(!error&&!/^\d{9}$/.test(record.id))error='GTID must contain exactly 9 digits.';
       if(!error&&counts.get(record.id)>1)error='Duplicate GTID in this import; remove the duplicate rows.';
       if(!error&&matches.length!==1)error=matches.length?'Multiple roster matches.':'GTID is not in this class.';
+      if(!error&&row&&studentGradeState(row,grid)==='not-gradable')error='Student is marked Not Gradable in Banner.';
       if(!error&&(!control||control.disabled))error='Grade is locked or unavailable.';
       if(!error&&(!record.grade||![...control.options].some(option=>option.value===record.grade&&!option.disabled)))error='Grade is blank or not offered for this student.';
       if(!error&&needsDate&&!bannerDate(iso))error='Choose an attendance date for F and I grades.';
@@ -568,21 +579,16 @@
     const total=Number(totalText.match(/[\d,]+/)?.[0]?.replaceAll(',',''));
     const nativeSearch=grid.querySelector('.search-container input');
     const complete=Number.isFinite(total)&&total>0&&rows.length===total&&!normalize(nativeSearch?.value);
-    const studentHasGrade=row=>{
-      const control=gradeControl(row);
-      if(control)return !!control.value&&!control.value.startsWith('?');
-      const key=grid.getAttribute('table-id').startsWith('midterm')?'gradeMidTerm':'grade';
-      return !!cardFieldText(row,key);
-    };
-    const missingCount=rows.filter(row=>!studentHasGrade(row)).length;
-    state.toolbar.querySelector('[data-role="student-count"]').textContent=`${rows.length-missingCount} entered · ${missingCount} missing`;
+    const statesByRow=new Map(rows.map(row=>[row,studentGradeState(row,grid)]));
+    const counts={done:0,missing:0,'not-gradable':0,locked:0};statesByRow.forEach(value=>counts[value]++);
+    state.toolbar.querySelector('[data-role="student-count"]').textContent=`${counts.done} entered · ${counts.missing} missing${counts['not-gradable']?' · '+counts['not-gradable']+' not gradable':''}${counts.locked?' · '+counts.locked+' locked':''}`;
     state.toolbar.querySelector('button').setAttribute('aria-pressed',String(state.onlyUngraded));
     const searches=state.query.toLowerCase().split(/[;|]+/).map(t=>t.trim().split(/\s+/).filter(Boolean)).filter(t=>t.length);let shown=0;
     rows.forEach(row=>{
       const text=studentName(row)+' '+normalize(row.querySelector('[data-name="bannerId"]')?.textContent);
       const searchMatch=!searches.length||searches.some(words=>words.every(w=>text.toLowerCase().includes(w)));
-      const hasGrade=studentHasGrade(row);row.dataset.geGradeState=hasGrade?'done':'missing';row.dataset.geSearchMatch=String(searchMatch);
-      const match=searchMatch&&(!state.onlyUngraded||!hasGrade);row.classList.toggle('ge-student-hidden',!match);if(match)shown++;
+      const gradeState=statesByRow.get(row);row.dataset.geGradeState=gradeState;row.dataset.geSearchMatch=String(searchMatch);
+      const match=searchMatch&&(!state.onlyUngraded||gradeState==='missing');row.classList.toggle('ge-student-hidden',!match);if(match)shown++;
       const nameCell=row.querySelector('[data-name="personFullName"]');
       let checkbox=nameCell?.querySelector('.ge-student-select');
       if(nameCell&&!checkbox){
@@ -919,6 +925,12 @@
 .ge-import-header-toggle input{min-height:0;width:15px;height:15px;margin:0 5px 0 0;accent-color:#173f59}
 .ge-import-mapping label{min-width:0;font-size:12px}.ge-import-mapping select{min-width:0;width:100%;text-overflow:ellipsis}
 @media(max-width:600px){.ge-import-mapping{grid-template-columns:1fr}.ge-import-mapping .ge-import-header-toggle{grid-column:1}}
+`;
+
+  style.textContent+=`
+.ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=not-gradable],.ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=locked]{background:#f0f3f6!important;border-color:#cbd4dc!important;border-left:4px solid #8293a1!important}
+.ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=not-gradable]:before{content:'— Not gradable';color:#526777}
+.ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=locked]:before{content:'— Grade locked';color:#526777}
 `;
 
   // Observe only Banner changes. Disconnect while updating our own controls.
