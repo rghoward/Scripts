@@ -15,7 +15,7 @@ The script runs on HTTPS Georgia Tech pages under `/FacultySelfService/`. Its up
 ## Use
 
 - **Classes:** the term defaults to the calendar semester: spring January–April, summer May–July, fall August–December. Change the term when grading another period. Search by course, title, section, or CRN, and filter by grading status. Click anywhere on a course card, or focus it and press Enter or Space, to open Grader.
-- **Grader:** the script automatically requests the full roster using Banner's page-size controls, including class sizes over 100 when Banner supports them. The student cards scroll independently within the desktop workspace. Switching between Classes and Grader preserves the current roster and edits.
+- **Grader:** the script automatically requests the full roster using Banner's page-size controls, including class sizes over 100 when Banner supports them. On desktop, grading tools occupy a narrow, independently scrollable left panel, leaving the full height beside it for student cards. Banner’s search and column controls share the compact student-count/filter toolbar instead of a separate Enter Grades header. The student cards scroll independently within the desktop workspace. Switching between Classes and Grader preserves the current roster and edits.
 - **Class default:** choose a grade and fill blank grades, or explicitly choose to replace existing editable grades. This applies across the loaded class, regardless of search and visibility filters.
 - **Group overrides:** type a name or ID, use the arrow keys to choose a result, and press Enter to add the student as a removable chip. Repeat to build a group, or check student cards. Choose a group grade and apply it. This replaces existing grades for the selected group, including members hidden by a filter.
 - **Student cards:** show Banner's displayed column fields and retain its grade dropdowns and attendance inputs. Green means a grade is entered; red means an editable grade is blank. Banner’s **Not Gradable** students have neutral gray cards and their own label. They are excluded from entered and missing counts. Empty locked grades also have a separate gray state. **Missing grades only** filters the roster to blank grades for the active final or midterm grading mode. Group search can still find graded students for overrides.
@@ -57,7 +57,7 @@ npx playwright install chromium
 npm test
 ```
 
-Tests use fictional student records and fetch the same pinned Excel reader used by the script. They cover XLSX worksheets and numeric IDs, pasted CSV/TSV, date overrides, F/I attendance entry before grade changes, duplicate/unknown/locked records, automatic and manual column mapping, header overrides, stale previews, partial rosters, and explicit Save behavior.
+Tests use fictional student records and fetch the same pinned Excel reader used by the script. Layout checks verify a complete student card remains visible at common laptop window sizes, the redundant header stays hidden, and moving Banner’s controls preserves its search handler and import filtering guard. Importer checks cover XLSX worksheets and numeric IDs, pasted CSV/TSV, date overrides, F/I attendance entry before grade changes, duplicate/unknown/locked records, automatic and manual column mapping, header overrides, stale previews, partial rosters, and explicit Save behavior.
 
 ## Previews
 

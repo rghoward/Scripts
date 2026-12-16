@@ -1,9 +1,9 @@
 {
   "name": "better-faculty-grade-entry",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test import.test.cjs"
+    "test": "node --test import.test.cjs layout.test.cjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"

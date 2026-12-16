@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Georgia Tech — Better Faculty Grade Entry
 // @namespace    local.grade-entry
-// @version      2.0.2
+// @version      2.1.0
 // @description  Current-term course dashboard, search, and prominent grading status filters.
 // @match        https://*.gatech.edu/FacultySelfService/*
 // @homepageURL  https://github.com/rghoward/Scripts/tree/main/grade-entry-redesign
@@ -14,7 +14,7 @@
 
 (() => {
   'use strict';
-  const SCRIPT_VERSION='2.0.2';
+  const SCRIPT_VERSION='2.1.0';
   const selector = 'xe-data-table[table-id="finalCourseDetailGrid"],xe-data-table[table-id="midtermCourseDetailGrid"]';
   const normalize = s => String(s || '').replace(/\s+/g, ' ').trim();
   // Georgia Tech's term codes visible in Banner use the starting month.
@@ -286,9 +286,10 @@
     if(Number.isNaN(date.getTime())||date.getFullYear()!==Number(iso.slice(0,4))||date.getMonth()+1!==Number(iso.slice(5,7))||date.getDate()!==Number(iso.slice(8,10)))return '';
     return `${iso.slice(5,7)}/${iso.slice(8,10)}/${iso.slice(0,4)}`;
   }
+  const nativeRosterSearch=grid=>rosterStates.get(grid)?.toolbar.querySelector('.search-container input')||grid.querySelector('.search-container input');
   function rosterComplete(grid){
     const count=Number(grid.querySelector('.results-container')?.textContent.match(/[\d,]+/)?.[0]?.replaceAll(',',''));
-    return Number.isInteger(count)&&count>0&&rosterRows(grid).length===count&&!normalize(grid.querySelector('.search-container input')?.value);
+    return Number.isInteger(count)&&count>0&&rosterRows(grid).length===count&&!normalize(nativeRosterSearch(grid)?.value);
   }
   function studentGradeState(row,grid){
     const key=grid.getAttribute('table-id').startsWith('midterm')?'gradeMidTerm':'grade';
@@ -476,10 +477,10 @@
       if(save&&!save.disabled)save.click();
     });
     const toolbar=document.createElement('div');toolbar.className='ge-student-tools';
-    toolbar.innerHTML='<div><strong>Students</strong><span data-role="student-count"></span></div><button type="button" aria-pressed="false">Missing grades only</button>';
+    toolbar.innerHTML='<div><strong>Students</strong><span data-role="student-count"></span></div><button type="button" data-action="missing-grades" aria-pressed="false">Missing grades only</button><div data-role="banner-controls"></div>';
     grid.before(toolbar);
     const state={panel,toolbar,onlyUngraded:false,query:'',identity:'',signature:'',message:'',selected:new Set(),active:0};rosterStates.set(grid,state);
-    toolbar.querySelector('button').addEventListener('click',()=>{state.onlyUngraded=!state.onlyUngraded;refreshRoster(grid,state);});
+    toolbar.querySelector('[data-action="missing-grades"]').addEventListener('click',()=>{state.onlyUngraded=!state.onlyUngraded;refreshRoster(grid,state);});
     panel.querySelector('input').addEventListener('input',e=>{state.query=e.target.value;state.active=0;refreshRoster(grid,state);});
     panel.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>refreshRoster(grid,state)));
     panel.querySelector('[data-action="clear"]').addEventListener('click',()=>{state.query='';panel.querySelector('input').value='';refreshRoster(grid,state);});
@@ -567,6 +568,10 @@
     panel.querySelector('[data-role="class-title"]').textContent=title||'Grade this class';
     panel.querySelector('[data-role="class-context"]').textContent=identity?`${termName(link.dataset.term)} · CRN ${link.dataset.crn} · ${grid.getAttribute('table-id').startsWith('midterm')?'Midterm':'Final'} grades · v${SCRIPT_VERSION}`:`v${SCRIPT_VERSION}`;
     grid.classList.add('ge-roster-table');
+    grid.closest('.component-content')?.classList.add('ge-grader-layout');
+    // Move Banner's existing search/column controls into our single toolbar, preserving their handlers.
+    const filters=grid.querySelector('.table-head .filters');
+    if(filters)state.toolbar.querySelector('[data-role="banner-controls"]').append(filters);
     decorateCards(grid,'students');
     const frame=grid.querySelector('.table-main');
     if(frame){frame.tabIndex=0;frame.setAttribute('role','region');frame.setAttribute('aria-label','Student roster, scroll to see more students');}
@@ -578,12 +583,12 @@
     }
     const totalText=grid.querySelector('.results-container')?.textContent||'';
     const total=Number(totalText.match(/[\d,]+/)?.[0]?.replaceAll(',',''));
-    const nativeSearch=grid.querySelector('.search-container input');
+    const nativeSearch=nativeRosterSearch(grid);
     const complete=Number.isFinite(total)&&total>0&&rows.length===total&&!normalize(nativeSearch?.value);
     const statesByRow=new Map(rows.map(row=>[row,studentGradeState(row,grid)]));
     const counts={done:0,missing:0,'not-gradable':0,locked:0};statesByRow.forEach(value=>counts[value]++);
     state.toolbar.querySelector('[data-role="student-count"]').textContent=`${counts.done} entered · ${counts.missing} missing${counts['not-gradable']?' · '+counts['not-gradable']+' not gradable':''}${counts.locked?' · '+counts.locked+' locked':''}`;
-    state.toolbar.querySelector('button').setAttribute('aria-pressed',String(state.onlyUngraded));
+    state.toolbar.querySelector('[data-action="missing-grades"]').setAttribute('aria-pressed',String(state.onlyUngraded));
     const searches=state.query.toLowerCase().split(/[;|]+/).map(t=>t.trim().split(/\s+/).filter(Boolean)).filter(t=>t.length);let shown=0;
     rows.forEach(row=>{
       const text=studentName(row)+' '+normalize(row.querySelector('[data-name="bannerId"]')?.textContent);
@@ -935,6 +940,46 @@
 `;
 
   style.textContent+=`.ge-dashboard .ge-script-version{display:inline-block;font:600 10px/1.4 system-ui;letter-spacing:0;color:#657e8e;vertical-align:middle;margin-left:7px}`;
+
+  style.textContent+=`/* Give the roster the full workspace height instead of the space below the tools. */
+.ge-student-cards .table-head{display:none!important}
+.ge-student-tools{min-height:32px;gap:8px;justify-content:flex-start;margin:0 0 6px;padding:0 2px}
+.ge-student-tools>div:first-child{flex:1;min-width:0;gap:8px}
+.ge-student-tools [data-role=banner-controls]{display:flex;align-items:center;min-width:0;flex:none}
+.ge-student-tools [data-role=banner-controls]:empty{display:none}
+.ge-student-tools .filters{display:flex!important;align-items:center;gap:6px;float:none!important;width:auto!important;padding:0!important;margin:0!important}
+.ge-student-tools .search-container{display:block!important;float:none!important;margin:0!important;padding:0!important}
+.ge-student-tools .search-container input{width:165px!important;height:30px!important;min-height:30px!important;padding:5px 8px!important;border:1px solid #b6c8d4;border-radius:5px;font:12px system-ui}
+.ge-student-tools .column-filter-container{display:block;float:none!important;margin:0!important;position:relative}
+.ge-student-tools .column-filter-button{height:30px!important;width:30px!important;min-width:30px!important;padding:4px!important}
+.ge-student-tools .column-setting-menu{z-index:30;right:0;left:auto}
+@media(min-width:1000px) and (min-height:700px){
+ .ge-workflow .ge-grader-pane>.component-content.ge-grader-layout:not([style*="display: none"]):not([style*="display:none"]){display:grid!important;grid-template-columns:minmax(280px,310px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 12px;align-items:stretch;min-width:0;overflow:visible!important}
+ .ge-grader-layout>.ge-roster{grid-column:1;grid-row:1/4;min-height:0;max-height:100%;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:10px;scrollbar-gutter:stable;align-self:stretch}
+ .ge-grader-layout>.ge-student-tools{grid-column:2;grid-row:1;min-width:0}
+ .ge-grader-layout>.ge-student-cards{grid-column:2;grid-row:2;min-width:0}
+ .ge-grader-layout>.component-footer{grid-column:2;grid-row:3}
+ .ge-grader-layout>.ge-roster .ge-task-layout{display:flex;flex-direction:column;gap:10px}
+ .ge-grader-layout>.ge-roster .ge-task{width:100%;padding:10px}
+ .ge-grader-layout>.ge-roster .ge-group{display:block}
+ .ge-grader-layout>.ge-roster .ge-group>.ge-controls{display:flex;flex-direction:row;align-items:end;margin:8px 0;gap:6px}
+ .ge-grader-layout>.ge-roster .ge-group>.ge-controls label{width:auto;flex:1;min-width:80px}
+ .ge-grader-layout>.ge-roster .ge-group>.ge-controls button{width:auto;flex:1;min-height:34px}
+ .ge-grader-layout>.ge-roster .ge-roster-heading{gap:7px}
+ .ge-grader-layout>.ge-roster .ge-roster-heading>div{min-width:0;flex-basis:100%}
+ .ge-grader-layout>.ge-roster h2{font-size:17px}
+ .ge-grader-layout>.ge-roster [data-action=upload]{width:100%}
+ .ge-grader-layout>.ge-roster .ge-members{margin:7px 0 4px;max-height:70px}
+ .ge-grader-layout>.ge-roster .ge-group-empty{margin:7px 0}
+ .ge-grader-layout>.ge-roster .ge-task-heading{margin-bottom:9px}
+ .ge-grader-layout>.ge-roster .ge-controls label:first-child{min-width:0}
+ .ge-grader-layout>.ge-roster .ge-group-search{margin-top:4px}
+ .ge-workflow .ge-grader-layout .ge-student-cards .table-main{min-height:300px!important}
+ .ge-grader-layout .ge-card-grid .table-main>table>tbody{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+}
+@media(max-width:1150px){.ge-student-tools .search-container input{width:125px!important}.ge-student-tools>div:first-child{gap:3px}.ge-student-tools [data-role=student-count]{font-size:10px}}
+@media(max-width:650px){.ge-student-tools{flex-wrap:wrap}.ge-student-tools>div:first-child{flex-basis:100%}.ge-student-tools [data-role=banner-controls]{flex:1}.ge-student-tools .search-container input{width:100%!important}.ge-student-tools .filters{width:100%!important}.ge-student-tools .search-container{flex:1}}
+`;
 
   // Observe only Banner changes. Disconnect while updating our own controls.
   const observer=new MutationObserver(schedule);

@@ -170,7 +170,7 @@ test('GTID importer', async t => {
   await t.test('Not Gradable is neutral, excluded from missing counts, and skipped alongside other-section rows', async () => {
     const page = await fixture({ notGradable: true });
     try {
-      assert.match(await page.locator('[data-role="class-context"]').textContent(), /v2\.0\.2/);
+      assert.match(await page.locator('[data-role="class-context"]').textContent(), /v2\.1\.0/);
       const cards = page.locator('.ge-roster-table tbody tr');
       assert.equal(await cards.nth(5).getAttribute('data-ge-grade-state'), 'not-gradable');
       assert.match(await page.locator('[data-role="student-count"]').textContent(), /2 entered · 3 missing · 1 not gradable/);
