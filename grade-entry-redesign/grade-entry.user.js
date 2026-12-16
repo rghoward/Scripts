@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         Georgia Tech — Better Faculty Grade Entry
 // @namespace    local.grade-entry
-// @version      1.9.0
+// @version      2.0.0
 // @description  Current-term course dashboard, search, and prominent grading status filters.
 // @match        https://*.gatech.edu/FacultySelfService/*
 // @homepageURL  https://github.com/rghoward/Scripts/tree/main/grade-entry-redesign
 // @downloadURL  https://raw.githubusercontent.com/rghoward/Scripts/main/grade-entry-redesign/grade-entry.user.js
 // @updateURL    https://raw.githubusercontent.com/rghoward/Scripts/main/grade-entry-redesign/grade-entry.user.js
+// @require      https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==
@@ -262,6 +263,187 @@
   function nativeSave(grid){
     return (grid.closest('.component-content')||grid.closest('form')||grid.parentElement)?.querySelector('[id="saveButton"]')||null;
   }
+  const attendanceInput=row=>row.querySelector('input[ng-model="row.lastAttendance"]');
+  function spreadsheetLibrary(){
+    const library=typeof XLSX!=='undefined'?XLSX:window.XLSX;
+    if(!library)throw new Error('The Excel reader has not loaded. Update or reinstall this userscript in Tampermonkey, then reload.');
+    return library;
+  }
+  function importRecords(matrix,{idColumn,gradeColumn,hasHeaders}){
+    const lines=matrix.map((cells,index)=>({cells:cells.map(value=>String(value??'').trim()),line:index+1})).filter(({cells})=>cells.some(Boolean));
+    if(!lines.length)throw new Error('No student rows found. Upload a sheet or paste GTID and grade columns.');
+    if(idColumn===''||gradeColumn==='')throw new Error('Choose and verify both the GTID and grade columns before previewing.');
+    idColumn=Number(idColumn);gradeColumn=Number(gradeColumn);
+    if(idColumn===gradeColumn)throw new Error('GTID and grade must use different columns.');
+    if(hasHeaders)lines.shift();
+    if(!lines.length)throw new Error('The sheet has headers but no student rows.');
+    return lines.map(({cells,line})=>({line,id:(cells[idColumn]||'').replace(/^'/,''),grade:(cells[gradeColumn]||'').toUpperCase(),error:''}));
+  }
+  function bannerDate(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';
+    const date=new Date(`${iso}T12:00:00`);
+    if(Number.isNaN(date.getTime())||date.getFullYear()!==Number(iso.slice(0,4))||date.getMonth()+1!==Number(iso.slice(5,7))||date.getDate()!==Number(iso.slice(8,10)))return '';
+    return `${iso.slice(5,7)}/${iso.slice(8,10)}/${iso.slice(0,4)}`;
+  }
+  function rosterComplete(grid){
+    const count=Number(grid.querySelector('.results-container')?.textContent.match(/[\d,]+/)?.[0]?.replaceAll(',',''));
+    return Number.isInteger(count)&&count>0&&rosterRows(grid).length===count&&!normalize(grid.querySelector('.search-container input')?.value);
+  }
+  function importPlan(grid,records,iso){
+    const students=new Map(), counts=new Map();
+    rosterRows(grid).forEach(row=>{const id=studentKey(row);if(!students.has(id))students.set(id,[]);students.get(id).push(row);});
+    records.forEach(record=>counts.set(record.id,(counts.get(record.id)||0)+1));
+    return records.map(record=>{
+      const matches=students.get(record.id)||[],row=matches[0],control=row&&gradeControl(row),needsDate=['F','I'].includes(record.grade),attendance=row&&attendanceInput(row);
+      let error=record.error;
+      if(!error&&!/^\d{9}$/.test(record.id))error='GTID must contain exactly 9 digits.';
+      if(!error&&counts.get(record.id)>1)error='Duplicate GTID in this import; remove the duplicate rows.';
+      if(!error&&matches.length!==1)error=matches.length?'Multiple roster matches.':'GTID is not in this class.';
+      if(!error&&(!control||control.disabled))error='Grade is locked or unavailable.';
+      if(!error&&(!record.grade||![...control.options].some(option=>option.value===record.grade&&!option.disabled)))error='Grade is blank or not offered for this student.';
+      if(!error&&needsDate&&!bannerDate(iso))error='Choose an attendance date for F and I grades.';
+      if(!error&&needsDate&&(!attendance||attendance.disabled||attendance.readOnly))error='Last attendance date cannot be edited for this student.';
+      const date=needsDate?bannerDate(iso):'',beforeGrade=control?.value||'',beforeDate=attendance?.value||'';
+      const changed=!error&&(beforeGrade!==record.grade||(needsDate&&beforeDate!==date));
+      return {...record,row,control,attendance,needsDate,date,beforeGrade,beforeDate,changed,error,name:row?studentName(row):''};
+    });
+  }
+  function setBannerInput(input,value){
+    input.value=value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    input.dispatchEvent(new Event('blur'));
+  }
+  function openGradeImporter(grid,state){
+    if(state.importDialog?.open){state.importDialog.focus();return;}
+    const identity=state.identity,dialog=document.createElement('dialog');dialog.className='ge-importer';state.importDialog=dialog;
+    dialog.setAttribute('aria-label','Import grades by GTID');
+    dialog.innerHTML=`<div class="ge-import-header"><div><h2>Import grades</h2><p data-import="context"></p></div><button type="button" data-import="close" aria-label="Close importer">×</button></div>
+      <div class="ge-import-inputs"><label>Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" data-import="file"></label><label data-import="sheet-label" hidden>Worksheet<select data-import="sheet"></select></label><label>Attendance date for F and I<input type="date" data-import="date"></label></div>
+      <p class="ge-import-help" data-import="date-note"></p><label class="ge-import-paste">Or paste spreadsheet rows<textarea data-import="paste" rows="4" placeholder="GTID&#9;Grade&#10;900000001&#9;A&#10;900000002&#9;F"></textarea></label>
+      <div class="ge-import-mapping"><label class="ge-import-header-toggle"><input type="checkbox" data-import="headers">First row contains column headers</label><label>GTID column<select data-import="id-column"><option value="">Choose a column…</option></select></label><label>Grade column<select data-import="grade-column"><option value="">Choose a column…</option></select></label></div><p class="ge-import-help" data-import="mapping-samples">Load or paste data to suggest column matches, then verify both choices.</p>
+      <p class="ge-import-help">Headers are optional. Match by GTID in this class. Existing grades in matched rows will be replaced. F and I attendance dates use your selected date; other attendance dates stay unchanged.</p>
+      <p class="ge-import-help">Use the selected attendance date for students who attended through that date; adjust individual dates before saving when needed.</p>
+      <div class="ge-import-actions"><button type="button" data-import="preview">Preview import</button><button type="button" data-import="native">Banner importer…</button></div>
+      <p data-import="message" role="status" aria-live="polite"></p><div data-import="preview-table" class="ge-import-preview" tabindex="0" aria-label="Import preview"></div>
+      <div class="ge-import-footer"><span>Applies to this class only. You still click Save grades afterward.</span><button type="button" data-import="apply" disabled>Apply reviewed rows</button></div>`;
+    document.body.append(dialog);
+    const el=name=>dialog.querySelector(`[data-import="${name}"]`);
+    el('context').textContent=`${state.panel.querySelector('[data-role="class-title"]').textContent} · ${identity.replace('/',' · CRN ')}`;
+    // Verified default for the active semester; other terms require a chosen date.
+    const defaults={'202608':'2026-12-08'};
+    el('date').value=defaults[identity.split('/')[0]]||'';
+    el('date-note').textContent=el('date').value?'Fall 2026 default: December 8, the last instructional day. Change this date before previewing if needed.':'Choose the semester’s last regular class day when importing F or I grades.';
+    let workbook=null,matrix=null,records=null,reviewed=null,reading=false,sourceVersion=0;
+    const invalidate=()=>{reviewed=null;el('apply').disabled=true;el('preview-table').replaceChildren();el('message').textContent='';};
+    function pasteMatrix(){
+      const library=spreadsheetLibrary(),book=library.read(el('paste').value,{type:'string',raw:true});
+      return library.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,raw:false,defval:''});
+    }
+    function mappingSamples(){
+      const rows=(matrix||[]).filter(cells=>cells.some(value=>String(value??'').trim()));
+      const data=rows.slice(el('headers').checked?1:0);
+      const sample=select=>{const value=el(select).value;if(value==='')return 'not selected';return data.slice(0,3).map(row=>String(row[Number(value)]??'').trim()||'(blank)').join(', ')||'no data';};
+      el('mapping-samples').textContent=`GTID sample: ${sample('id-column')} · Grade sample: ${sample('grade-column')}`;
+    }
+    function prepareMapping(forceHeaders){
+      const rows=(matrix||[]).filter(cells=>cells.some(value=>String(value??'').trim()));
+      const clean=value=>String(value??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+      const first=rows[0]||[],header=first.map(clean),idNames=['gtid','studentid','id','bannerid'];
+      const gradeNames=['grade','finalgrade','midtermgrade'];
+      const hasID=row=>row?.some(value=>/^'?\d{9}$/.test(String(value??'').trim()));
+      const hasHeaders=forceHeaders??(header.some(value=>[...idNames,...gradeNames].includes(value))||(!hasID(first)&&hasID(rows[1])&&!first.some(value=>['A','B','C','D','F','I','S','U'].includes(String(value??'').trim().toUpperCase()))));
+      el('headers').checked=!!hasHeaders;
+      const count=rows.reduce((max,row)=>Math.max(max,row.length),0),data=rows.slice(hasHeaders?1:0);
+      const allowed=new Set(rosterRows(grid).flatMap(row=>[...(gradeControl(row)?.options||[])].map(option=>option.value.toUpperCase())).filter(Boolean));
+      const matches=names=>hasHeaders?header.flatMap((value,index)=>names.includes(value)?[index]:[]):[];
+      let ids=matches(idNames),grades=matches([grid.getAttribute('table-id').startsWith('midterm')?'midtermgrade':'finalgrade']);
+      if(!grades.length)grades=matches(gradeNames);
+      const infer=predicate=>Array.from({length:count},(_,index)=>index).filter(index=>{const values=data.slice(0,30).map(row=>String(row[index]??'').trim()).filter(Boolean);return values.length&&values.every(predicate);});
+      if(!ids.length)ids=infer(value=>/^'?\d{9}$/.test(value));
+      if(!grades.length)grades=infer(value=>allowed.has(value.toUpperCase()));
+      const id=ids.length===1?ids[0]:count===2&&!ids.length?0:null;
+      const grade=grades.length===1?grades[0]:count===2&&!grades.length?(id===1?0:1):null;
+      ['id-column','grade-column'].forEach(name=>{
+        const select=el(name);select.replaceChildren(new Option('Choose a column…',''));
+        for(let index=0;index<count;index++){
+          const letter=spreadsheetLibrary().utils.encode_col(index),label=hasHeaders?String(first[index]??'').trim():'';
+          const example=data.slice(0,2).map(row=>String(row[index]??'').trim()).filter(Boolean).join(', ');
+          select.add(new Option(`${letter}${label?' — '+label:''}${example?' · '+example:''}`,String(index)));
+        }
+        const selected=name==='id-column'?id:grade;select.value=selected===null?'':String(selected);
+      });
+      mappingSamples();
+    }
+    ['id-column','grade-column'].forEach(name=>el(name).addEventListener('change',()=>{invalidate();mappingSamples();}));
+    el('headers').addEventListener('change',()=>{invalidate();prepareMapping(el('headers').checked);});
+
+    el('date').addEventListener('input',invalidate);
+    el('paste').addEventListener('input',()=>{sourceVersion++;workbook=null;matrix=null;records=null;el('file').value='';el('sheet-label').hidden=true;reading=false;el('preview').disabled=false;invalidate();try{matrix=pasteMatrix();prepareMapping();}catch{prepareMapping();}});
+    el('sheet').addEventListener('change',()=>{matrix=spreadsheetLibrary().utils.sheet_to_json(workbook.Sheets[el('sheet').value],{header:1,raw:false,defval:''});records=null;invalidate();prepareMapping();});
+    el('file').addEventListener('change',async()=>{
+      const file=el('file').files[0],version=++sourceVersion;invalidate();records=null;matrix=null;workbook=null;reading=false;el('preview').disabled=false;el('sheet-label').hidden=true;prepareMapping();
+      if(!file)return;
+      if(file.size>10*1024*1024){el('message').textContent='Choose a file smaller than 10 MB.';return;}
+      reading=true;el('preview').disabled=true;el('paste').value='';el('message').textContent='Reading spreadsheet…';
+      try{
+        const buffer=await file.arrayBuffer();if(version!==sourceVersion||!dialog.open)return;
+        const library=spreadsheetLibrary();workbook=library.read(buffer,{type:'array'});
+        el('sheet').replaceChildren(...workbook.SheetNames.map(name=>new Option(name,name)));
+        el('sheet-label').hidden=workbook.SheetNames.length<2;
+        matrix=library.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1,raw:false,defval:''});
+        prepareMapping();el('message').textContent=`Loaded ${file.name}. Verify GTID and grade columns and the attendance date, then preview.`;
+      }catch(error){if(version===sourceVersion)el('message').textContent=`Could not read file: ${error.message}`;}
+      finally{if(version===sourceVersion){reading=false;el('preview').disabled=false;}}
+    });
+    function preview(){
+      invalidate();
+      if(!grid.isConnected||state.identity!==identity){el('message').textContent='The selected class changed. Close this importer and reopen it for the current class.';return;}
+      if(!rosterComplete(grid)){el('message').textContent='Wait for the entire roster to load and clear Banner’s roster search before importing.';return;}
+      if(reading)return;
+      try{
+        if(!matrix){matrix=pasteMatrix();prepareMapping();}
+        records=importRecords(matrix,{idColumn:el('id-column').value,gradeColumn:el('grade-column').value,hasHeaders:el('headers').checked});
+        const plan=importPlan(grid,records,el('date').value);
+        const table=document.createElement('table'),head=document.createElement('thead'),heading=document.createElement('tr');
+        ['GTID','Student','Grade','Last attendance','Result'].forEach(text=>{const th=document.createElement('th');th.textContent=text;heading.append(th);});head.append(heading);table.append(head);
+        const body=document.createElement('tbody');
+        plan.forEach(item=>{const row=document.createElement('tr');row.dataset.result=item.error?'error':item.changed?'ready':'unchanged';
+          [item.id,item.name,item.error?item.grade:`${item.beforeGrade||'blank'} → ${item.grade}`,item.needsDate?`${item.beforeDate||'blank'} → ${item.date||'choose a date'}`:'Unchanged',item.error?`Skip: ${item.error}`:item.changed?'Ready':'Already matches'].forEach(text=>{const cell=document.createElement('td');cell.textContent=text;row.append(cell);});body.append(row);
+        });table.append(body);el('preview-table').append(table);
+        const ready=plan.filter(item=>!item.error&&item.changed).length,skipped=plan.filter(item=>item.error).length,unchanged=plan.length-ready-skipped;
+        el('message').textContent=`${ready} ready · ${skipped} skipped · ${unchanged} unchanged. Only ready rows will be applied.`;
+        reviewed=plan;el('apply').textContent=`Apply ${ready} ready rows`;el('apply').disabled=!ready;
+      }catch(error){el('message').textContent=error.message;}
+    }
+    el('preview').addEventListener('click',preview);
+    el('apply').addEventListener('click',()=>{
+      if(!reviewed||!records||!grid.isConnected||state.identity!==identity||!rosterComplete(grid)){invalidate();el('message').textContent='The roster changed. Preview again before applying.';return;}
+      const fresh=importPlan(grid,records,el('date').value);
+      // A preview is tied to the exact students, values, and controls reviewed.
+      if(fresh.some((item,index)=>item.row!==reviewed[index]?.row||item.control!==reviewed[index]?.control||item.beforeGrade!==reviewed[index]?.beforeGrade||item.beforeDate!==reviewed[index]?.beforeDate||item.error!==reviewed[index]?.error)){
+        preview();el('message').textContent='Roster values changed since your preview. Review the updated rows, then Apply again.';return;
+      }
+      let changed=0;
+      for(const item of fresh){
+        if(item.error||!item.changed)continue;
+        if(item.needsDate&&item.beforeDate!==item.date)setBannerInput(item.attendance,item.date);
+        if(item.control.value!==item.grade){item.control.value=item.grade;item.control.dispatchEvent(new Event('change',{bubbles:true}));}
+        changed++;
+      }
+      state.message=`Imported ${changed} student rows. F and I attendance dates use ${bannerDate(el('date').value)||'your selected date'}. Review the cards, then Save grades.`;
+      refreshRoster(grid,state);dialog.close();
+    });
+    el('native').addEventListener('click',()=>{
+      const item=document.getElementById('import-tool-item');
+      if(item&&!item.classList.contains('menuDisable')&&!item.disabled){dialog.close();document.getElementById('tools')?.click();item.click();}
+      else el('message').textContent='Banner’s built-in importer is unavailable for this class.';
+    });
+    el('close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{state.importDialog=null;dialog.remove();state.panel.querySelector('[data-action="upload"]').focus();});
+    dialog.showModal();
+  }
+
   function mountRoster(grid){
     const panel=document.createElement('section');panel.className='ge-dashboard ge-roster';panel.setAttribute('aria-label','Roster grade helpers');
     panel.innerHTML=`<div class="ge-topline ge-roster-heading"><div><span class="ge-eyebrow">GRADING WORKSPACE</span><h2 data-role="class-title">Grade this class</h2><p data-role="class-context"></p></div><button type="button" data-action="upload">Import grades</button></div>
@@ -289,11 +471,7 @@
     panel.querySelector('input').addEventListener('input',e=>{state.query=e.target.value;state.active=0;refreshRoster(grid,state);});
     panel.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>refreshRoster(grid,state)));
     panel.querySelector('[data-action="clear"]').addEventListener('click',()=>{state.query='';panel.querySelector('input').value='';refreshRoster(grid,state);});
-    panel.querySelector('[data-action="upload"]').addEventListener('click',()=>{
-      const item=document.getElementById('import-tool-item');
-      if(item&&!item.classList.contains('menuDisable')&&!item.disabled){document.getElementById('tools')?.click();item.click();}
-      else {state.message='Banner’s import option is unavailable for this class. Check Tools → Import.';refreshRoster(grid,state);}
-    });
+    panel.querySelector('[data-action="upload"]').addEventListener('click',()=>openGradeImporter(grid,state));
     panel.querySelector('[data-action="load"]').addEventListener('click',()=>{
       state.loadKey='';state.loadExpired=false;
       refreshRoster(grid,state);
@@ -355,7 +533,7 @@
     const link=rows[0]?.querySelector('[data-crn]');
     const identity=link ? `${link.dataset.term}/${link.dataset.crn}` : '';
     if(identity&&identity!==state.identity){
-      state.onlyUngraded=false;state.selected.clear();state.identity=identity;state.query='';state.message='';state.signature='';state.loadKey='';state.loadExpired=false;
+      state.importDialog?.close();state.onlyUngraded=false;state.selected.clear();state.identity=identity;state.query='';state.message='';state.signature='';state.loadKey='';state.loadExpired=false;
       panel.querySelector('input').value='';panel.querySelector('[data-role="scope"]').value='blank';panel.querySelectorAll('[data-role="grade"],[data-role="group-grade"]').forEach(el=>el.value='');
     }
     const workflow=grid.closest('.component-bottom')&&workflows.get(grid.closest('.component-bottom').parentElement);
@@ -717,6 +895,30 @@
 .ge-course-cards .table-main>table>tbody>tr[role=button]{cursor:pointer}
 .ge-course-cards .table-main>table>tbody>tr[role=button]:focus-visible{outline:3px solid #2676c3;outline-offset:2px}
 .ge-course-cards .table-main>table>tbody>tr[role=button]:hover{box-shadow:0 3px 12px #173f5918!important;border-color:#527d98!important}
+`;
+
+  style.textContent+=`.ge-importer{width:min(940px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:22px;border:1px solid #b9cbd7;border-radius:12px;background:#fff;color:#173f59;font:13px/1.5 system-ui;box-sizing:border-box;overflow:auto}
+.ge-importer::backdrop{background:#102c40aa}.ge-importer *{box-sizing:border-box}
+.ge-importer h2{font:700 21px system-ui;margin:0 0 5px}.ge-importer p{margin:6px 0;color:#526e81}
+.ge-import-header{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:16px}
+.ge-import-header>button{font-size:20px;border:0;background:none;padding:0 7px;cursor:pointer}
+.ge-import-inputs{display:flex;gap:14px;flex-wrap:wrap}.ge-importer label{display:flex;flex-direction:column;gap:5px;font-weight:650;flex:1;min-width:160px}
+.ge-importer input,.ge-importer select,.ge-importer textarea{font:13px system-ui;color:#173f59;border:1px solid #afc2ce;background:#fff;border-radius:6px;padding:7px 9px;width:100%;min-height:35px}
+.ge-importer .ge-import-help{font-size:11px;color:#647b8a}.ge-importer .ge-import-paste{margin-top:14px}.ge-importer textarea{font:12px/1.5 ui-monospace,monospace;resize:vertical;min-height:85px}
+.ge-importer button{font:650 12px system-ui;padding:8px 12px;border-radius:6px;border:1px solid #adc2d0;background:#f0f5f8;color:#173f59;cursor:pointer}.ge-importer button:disabled{opacity:.5;cursor:default}
+.ge-importer [hidden]{display:none!important}.ge-importer :focus-visible{outline:3px solid #2676c3;outline-offset:2px}
+.ge-import-actions{display:flex;gap:8px;margin:12px 0}.ge-import-actions [data-import=preview],.ge-importer [data-import=apply]{background:#173f59;color:white;border-color:#173f59}
+.ge-import-preview{max-height:32vh;overflow:auto;border-radius:6px}.ge-import-preview table{width:100%;border-collapse:collapse;font-size:12px}.ge-import-preview th,.ge-import-preview td{padding:7px 9px;text-align:left;border-bottom:1px solid #dce5eb;white-space:normal;overflow-wrap:anywhere}.ge-import-preview th{position:sticky;top:0;background:#edf3f7;z-index:1}.ge-import-preview [data-result=error]{background:#fff0ee;color:#993e36}.ge-import-preview [data-result=ready]{background:#eef8f0}
+.ge-import-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px;padding-top:14px;border-top:1px solid #d8e3eb}.ge-import-footer span{font-size:11px;color:#647b8a}
+@media(max-width:600px){.ge-importer{padding:15px}.ge-import-inputs{flex-direction:column}.ge-import-footer{flex-direction:column;align-items:stretch}}
+`;
+
+  style.textContent+=`
+.ge-import-mapping{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:12px;margin-top:12px;border:1px solid #d3e0e9;border-radius:7px;background:#f5f8fa}
+.ge-import-mapping .ge-import-header-toggle{grid-column:1/-1;flex-direction:row;align-items:center;font-size:11px;min-width:0}
+.ge-import-header-toggle input{min-height:0;width:15px;height:15px;margin:0 5px 0 0;accent-color:#173f59}
+.ge-import-mapping label{min-width:0;font-size:12px}.ge-import-mapping select{min-width:0;width:100%;text-overflow:ellipsis}
+@media(max-width:600px){.ge-import-mapping{grid-template-columns:1fr}.ge-import-mapping .ge-import-header-toggle{grid-column:1}}
 `;
 
   // Observe only Banner changes. Disconnect while updating our own controls.

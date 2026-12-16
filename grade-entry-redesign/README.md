@@ -17,8 +17,27 @@ The script runs on HTTPS Georgia Tech pages under `/FacultySelfService/`. Its up
 - **Class default:** choose a grade and fill blank grades, or explicitly choose to replace existing editable grades. This applies across the loaded class, regardless of search and visibility filters.
 - **Group overrides:** type a name or ID, use the arrow keys to choose a result, and press Enter to add the student as a removable chip. Repeat to build a group, or check student cards. Choose a group grade and apply it. This replaces existing grades for the selected group, including members hidden by a filter.
 - **Student cards:** show Banner's displayed column fields and retain its grade dropdowns and attendance inputs. Green means a grade is entered; red means it is blank. **Missing grades only** filters the roster to blank grades for the active final or midterm grading mode. Group search can still find graded students for overrides.
-- **Import:** opens Banner's existing grade import workflow when available.
+- **Import grades:** opens the two-column importer described below. **Banner importer…** inside that dialog still opens the original workflow when available.
 - **Save:** the pinned **Save grades** button invokes Banner's existing Save control and validation. Entering a grade or turning a card green does not itself save it.
+
+## Import by GTID
+
+Click **Import grades** in Grader. Upload `.xlsx`, `.xls`, `.csv`, or `.tsv`, or paste two columns from Excel. Choose the worksheet if the workbook contains more than one.
+
+```csv
+GTID,Grade
+900000001,A
+900000002,F
+900000003,I
+```
+
+Only GTID and grade are needed; extra columns can stay in the sheet. The importer suggests matches from headers and sample values. Verify or change **GTID column** and **Grade column** using their dropdowns and sample values, and adjust **First row contains column headers** when necessary. For a final-grade roster, an explicitly named Final Grade column takes precedence over Midterm Grade; you can select either yourself. A column must be chosen for each field, and they must be different. The header row is optional. GTIDs must contain nine digits. Grades are normalized to uppercase and must be offered in that student's Banner dropdown.
+
+The editable **Attendance date for F and I** picker defaults to **December 8, 2026** for Fall 2026, the last instructional day. Other terms require a chosen date. Preview shows the actual date that will be written. For F and I rows, the chosen date replaces the current last attendance date before the grade is entered. Attendance dates for other grades remain unchanged. Use the selected date for students who attended through that date and adjust individual dates before Save when needed.
+
+Click **Preview import** to review names, old and new grades, dates, and ready/skipped results. Only ready rows are applied. Duplicate GTIDs, unknown students, unavailable grades, locked records, and F/I rows without an editable attendance date are skipped. Uncertain mappings can be selected manually; changing either mapping invalidates the old preview. If roster values change after preview, the importer asks you to review an updated preview before applying.
+
+Click **Apply ready rows**, review the student cards, and click **Save grades**. Importing never automatically saves. Files are read in the browser; student data is not uploaded to a separate service or stored by the script. Tampermonkey loads the pinned SheetJS 0.20.3 Excel reader as a script dependency.
 
 ## Behavior and limits
 
@@ -28,6 +47,16 @@ The script keeps its selections in page memory and does not store student record
 
 Validated against supplied Banner HTML and a fictional browser fixture, including a simulated 310-student roster, group selection and overrides, grade filters, keyboard course selection, dropdown containment, and desktop window sizing. Live behavior depends on the institution's Banner version and settings.
 
+## Importer checks
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Tests use fictional student records and fetch the same pinned Excel reader used by the script. They cover XLSX worksheets and numeric IDs, pasted CSV/TSV, date overrides, F/I attendance entry before grade changes, duplicate/unknown/locked records, automatic and manual column mapping, header overrides, stale previews, partial rosters, and explicit Save behavior.
+
 ## Previews
 
 These previews use fictional courses and students.
@@ -35,3 +64,5 @@ These previews use fictional courses and students.
 ![Course cards](course-cards-preview.png)
 
 ![Compact grader and student cards](desktop-preview.png)
+
+![Two-column grade importer](importer-preview.png)

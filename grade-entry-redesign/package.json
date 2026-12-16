@@ -1,0 +1,11 @@
+{
+  "name": "better-faculty-grade-entry",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test import.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
