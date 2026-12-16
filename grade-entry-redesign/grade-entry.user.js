@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Georgia Tech — Better Faculty Grade Entry
 // @namespace    local.grade-entry
-// @version      2.0.1
+// @version      2.0.2
 // @description  Current-term course dashboard, search, and prominent grading status filters.
 // @match        https://*.gatech.edu/FacultySelfService/*
 // @homepageURL  https://github.com/rghoward/Scripts/tree/main/grade-entry-redesign
@@ -14,6 +14,7 @@
 
 (() => {
   'use strict';
+  const SCRIPT_VERSION='2.0.2';
   const selector = 'xe-data-table[table-id="finalCourseDetailGrid"],xe-data-table[table-id="midtermCourseDetailGrid"]';
   const normalize = s => String(s || '').replace(/\s+/g, ' ').trim();
   // Georgia Tech's term codes visible in Banner use the starting month.
@@ -95,7 +96,7 @@
     const panel = document.createElement('section');
     panel.className = 'ge-dashboard';
     panel.setAttribute('aria-label', 'Course finder');
-    panel.innerHTML = `<div class="ge-topline"><div><h2>Your grading workspace</h2><p>Find your course. See what needs attention.</p></div><button type="button" data-action="original">Use original view</button></div>
+    panel.innerHTML = `<div class="ge-topline"><div><h2>Your grading workspace <small class="ge-script-version">v${SCRIPT_VERSION}</small></h2><p>Find your course. See what needs attention.</p></div><button type="button" data-action="original">Use original view</button></div>
       <div class="ge-controls"><label>Search courses<input type="search" placeholder="Course, title, section, or CRN…"></label><label>Term<select aria-label="Term"></select></label></div>
       <div class="ge-chips" role="group" aria-label="Grading status"><button type="button" data-status="all" aria-pressed="true">All statuses</button><button type="button" data-status="not started" aria-pressed="false">Not started</button><button type="button" data-status="in progress" aria-pressed="false">In progress</button><button type="button" data-status="completed" aria-pressed="false">Completed</button></div>
       <p class="ge-summary" role="status" aria-live="polite"></p><p class="ge-warning"></p><p class="ge-empty ge-hidden">No matches. Try another term, clear your search, or choose All statuses.</p>`;
@@ -564,7 +565,7 @@
     });
     const title=course?cardFieldText(course,'courseTitle'):'';
     panel.querySelector('[data-role="class-title"]').textContent=title||'Grade this class';
-    panel.querySelector('[data-role="class-context"]').textContent=identity?`${termName(link.dataset.term)} · CRN ${link.dataset.crn} · ${grid.getAttribute('table-id').startsWith('midterm')?'Midterm':'Final'} grades`:'';
+    panel.querySelector('[data-role="class-context"]').textContent=identity?`${termName(link.dataset.term)} · CRN ${link.dataset.crn} · ${grid.getAttribute('table-id').startsWith('midterm')?'Midterm':'Final'} grades · v${SCRIPT_VERSION}`:`v${SCRIPT_VERSION}`;
     grid.classList.add('ge-roster-table');
     decorateCards(grid,'students');
     const frame=grid.querySelector('.table-main');
@@ -932,6 +933,8 @@
 .ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=not-gradable]:before{content:'— Not gradable';color:#526777}
 .ge-student-cards .table-main>table>tbody>tr[data-ge-grade-state=locked]:before{content:'— Grade locked';color:#526777}
 `;
+
+  style.textContent+=`.ge-dashboard .ge-script-version{display:inline-block;font:600 10px/1.4 system-ui;letter-spacing:0;color:#657e8e;vertical-align:middle;margin-left:7px}`;
 
   // Observe only Banner changes. Disconnect while updating our own controls.
   const observer=new MutationObserver(schedule);

@@ -8,6 +8,8 @@ A Tampermonkey userscript for Georgia Tech's Banner Faculty Grade Entry page. It
 2. Open [the userscript](https://raw.githubusercontent.com/rghoward/Scripts/main/grade-entry-redesign/grade-entry.user.js) and choose **Install**. If your browser displays the source, create a new Tampermonkey script, paste the file, and save.
 3. Reload Faculty Grade Entry. If replacing a previous version, save any pending grades first and replace the existing script rather than installing a second copy.
 
+The workspace shows its script version beside the heading or course details. If an older behavior persists, check that version after updating the existing script in the browser where Tampermonkey is installed, then reload Banner.
+
 The script runs on HTTPS Georgia Tech pages under `/FacultySelfService/`. Its update links point to this repository.
 
 ## Use
