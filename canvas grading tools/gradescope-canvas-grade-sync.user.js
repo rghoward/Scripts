@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gradescope + Canvas Grade Sync Inspector
 // @namespace    https://www.gradescope.com/
-// @version      1.6.3
+// @version      1.7.8
 // @description  Reconciles Gradescope assignments and scores with Canvas and surfaces safe publish/post actions.
 // @author       Ronnie Howard
 // @match        https://www.gradescope.com/courses/*
@@ -63,15 +63,93 @@
     #gcsi-action-history{position:fixed;z-index:10003;right:18px;bottom:18px;margin:0;max-width:92vw}#gcsi-action-history>summary{border:1px solid #87949d;border-radius:6px;background:#fff;box-shadow:0 4px 14px #17232c25}#gcsi-action-history[open]{width:min(760px,92vw);max-height:calc(100vh - 36px);overflow:auto;border:1px solid #c8d3da;background:#fff;box-shadow:0 18px 60px #17232c45}#gcsi-action-history[open]>summary{position:sticky;top:0;z-index:1;border:0;border-bottom:1px solid #d8dee3;border-radius:0}.gcsi-summary .gcsi-chip{border:0;cursor:pointer}
     #gcsi-action-history-body h4{margin:0;padding:9px 10px;border-top:1px solid #d8dee3;background:#f4f7f8;color:#52616c}.gcsi-retry-action{min-height:24px!important;margin-left:5px;padding:2px 6px!important;font-size:10px!important}
     @media(max-width:700px){#gcsi-backdrop{padding:6px}.gcsi-disclosure{margin-left:0}.gcsi-head{align-items:flex-start;flex-direction:column}#gcsi-panel{max-height:98vh}}
+
+    #gcsi-backdrop{padding:0;background:#fff;backdrop-filter:none}
+    #gcsi-panel{width:100vw;height:100dvh;max-height:100dvh;border:0;border-top:4px solid #b3a369;border-radius:0;box-shadow:none}
+    #gcsi-panel .gcsi-head{padding:18px 24px}.gcsi-head p{margin-top:6px}
+    #gcsi-panel .gcsi-body{flex:1;padding:0;min-height:0}
+    .gcsi-workspace{display:grid;grid-template-columns:230px minmax(0,1fr) 280px;flex:1;min-height:0}
+    .gcsi-workspace>aside,.gcsi-review-pane{padding:22px 18px;min-width:0;overflow:auto}
+    .gcsi-connect-pane{background:#f3f6f8;border-right:1px solid #dce3e8}
+    .gcsi-sync-pane{background:#f6f9fb;border-left:1px solid #dce3e8}
+    .gcsi-workspace h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 18px}
+    .gcsi-workspace h3>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e2edf5;color:#075a9c;font-size:12px}
+    .gcsi-workspace p{font-size:12px;line-height:1.6;color:#667681}
+    #gcsi-panel .gcsi-setup,#gcsi-panel .gcsi-course-summary{flex-direction:column;align-items:stretch;padding:0;border:0;background:transparent;gap:12px}
+    #gcsi-panel .gcsi-setup .gcsi-field{min-width:0!important;width:100%}
+    #gcsi-panel .gcsi-course-summary strong{font-size:14px;line-height:1.5}
+    #gcsi-panel .gcsi-options{margin-top:24px}.gcsi-zero-option{align-items:flex-start}
+    #gcsi-panel #gcsi-action-history,#gcsi-panel #gcsi-action-history[open]{position:static;width:100%;max-width:100%;margin-top:24px;box-shadow:none}
+    .gcsi-history-row{display:flex;flex-direction:column}.gcsi-review-pane{display:flex;flex-direction:column;background:white}
+    #gcsi-panel .gcsi-filter-bar{flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    #gcsi-panel .gcsi-filter-bar .gcsi-filter-field{width:170px}.gcsi-filter-count{padding:0}
+    .gcsi-advanced-toggle{font-size:11px;color:#52616c;display:flex;align-items:center;gap:6px;margin:0 0 14px}
+    #gcsi-panel .gcsi-summary{gap:5px;margin-bottom:14px}.gcsi-summary .gcsi-chip{font-size:10px}
+    #gcsi-panel .gcsi-table{min-width:580px}#gcsi-panel .gcsi-table-wrap{min-height:160px}
+    #gcsi-panel:not(.gcsi-advanced) .gcsi-table tr[data-gs]>:nth-child(2),#gcsi-panel:not(.gcsi-advanced) .gcsi-table tr[data-gs]>:nth-child(3),#gcsi-panel:not(.gcsi-advanced) .gcsi-table tr[data-gs]>:nth-child(5),
+    #gcsi-panel:not(.gcsi-advanced) .gcsi-table th:nth-child(2),#gcsi-panel:not(.gcsi-advanced) .gcsi-table th:nth-child(3),#gcsi-panel:not(.gcsi-advanced) .gcsi-table th:nth-child(5){display:none}
+    #gcsi-panel.gcsi-advanced .gcsi-table{min-width:1100px}
+    #gcsi-panel:not(.gcsi-advanced) .gcsi-posting-policy-detail,#gcsi-panel:not(.gcsi-advanced) .gcsi-policy-select{display:none}
+    #gcsi-panel:not(.gcsi-advanced) .gcsi-actions>.gcsi-one,#gcsi-panel:not(.gcsi-advanced) .gcsi-actions>.gcsi-publish-one,#gcsi-panel:not(.gcsi-advanced) .gcsi-published-badge{display:none}
+    .gcsi-sync-pane>#gcsi-sync-all,.gcsi-sync-pane>#gcsi-post-selected{width:100%;margin:4px 0 10px}
+    .gcsi-extra-tools{margin-top:24px;font-size:12px}.gcsi-extra-tools>summary{cursor:pointer;color:#52616c;font-weight:700;margin-bottom:14px}
+    #gcsi-panel .gcsi-batch-bar{display:flex;flex-direction:column;align-items:stretch;padding:10px;box-shadow:none}
+    #gcsi-panel .gcsi-batch-actions{flex-direction:column;align-items:stretch;width:100%}
+    .gcsi-extra-tools>.gcsi-btn{width:100%;margin-top:8px}
+    #gcsi-panel #gcsi-publish-plan{position:static;transform:none;width:100%;margin-top:20px;max-height:none;box-shadow:none}.gcsi-plan-row{display:flex;flex-direction:column;align-items:stretch}.gcsi-plan-actions{flex-wrap:wrap}
+    #gcsi-message{flex:none;margin:0!important;border-radius:0!important;padding:10px 24px!important;border-top:1px solid #dce3e8;font-size:12px}
+    #gcsi-launch.gcsi-launch-floating{position:fixed;left:18px;bottom:16px;z-index:9997}
+    @media(max-width:1050px){.gcsi-workspace{grid-template-columns:190px minmax(0,1fr) 230px}.gcsi-workspace>aside,.gcsi-review-pane{padding:16px 12px}}
+    @media(max-width:760px){.gcsi-workspace{display:flex;flex-direction:column;overflow:auto}.gcsi-workspace>aside,.gcsi-review-pane{overflow:visible;flex:none}.gcsi-review-pane{min-height:420px}.gcsi-connect-pane{border-bottom:1px solid #dce3e8}.gcsi-sync-pane{border-top:1px solid #dce3e8}.gcsi-head .gcsi-context{flex-wrap:wrap}#gcsi-panel .gcsi-head{flex-direction:row;padding:12px}.gcsi-table-wrap{max-height:55vh}}
+
+    #gcsi-activity{flex:none;padding:12px 24px;background:#f0f6fb;border-top:1px solid #d9e6f0;border-bottom:1px solid #d9e6f0}
+    .gcsi-activity-top{display:flex;align-items:center;gap:8px;font-size:11px;color:#075a9c;margin-bottom:5px}
+    #gcsi-activity-time{margin-left:auto;color:#52616c;font-variant-numeric:tabular-nums}
+    .gcsi-activity-indicator{width:12px;height:12px;border-radius:50%;background:#7b8d99;flex:none}
+    .gcsi-working .gcsi-activity-indicator{background:transparent;border:2px solid #b9d0e2;border-top-color:#075a9c;animation:gcsi-spin .8s linear infinite}
+    @keyframes gcsi-spin{to{transform:rotate(360deg)}}
+    #gcsi-activity-message{font-size:14px;font-weight:650;line-height:1.45;color:#273642;overflow-wrap:anywhere}
+    #gcsi-activity details{font-size:11px;margin-top:7px;color:#52616c}#gcsi-activity summary{cursor:pointer;width:max-content}
+    #gcsi-activity-log{list-style:none;padding:0;margin:8px 0 0;max-height:100px;overflow:auto}
+    #gcsi-activity-log li{display:flex;gap:14px;padding:4px 0;border-top:1px solid #d9e6f0}#gcsi-activity-log time{white-space:nowrap;color:#667681}
+    #gcsi-activity.gcsi-activity-error{background:#fff3e9;border-color:#e8c8ab}
+    #gcsi-panel #gcsi-message{display:none}
+    @media(prefers-reduced-motion:reduce){.gcsi-working .gcsi-activity-indicator{animation:none;border-color:#075a9c}}
+    #gcsi-launcher-row{display:flex;flex-direction:column;gap:8px;margin:20px 15px;padding:16px 0 6px;border-top:1px solid #d8dee3;box-sizing:border-box;min-width:0}
+    #gcsi-launcher-row>strong{font:700 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#667681;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+    #gcsi-launcher-row>button{position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:none!important;align-self:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;white-space:normal!important;text-align:left;min-height:36px;box-sizing:border-box;box-shadow:none!important}
+    #gcsi-launcher-row.gcsi-tools-floating{position:fixed;left:14px;bottom:58px;width:210px;margin:0;padding:12px;background:#f5f8fa;border:1px solid #d8dee3;border-radius:8px;z-index:9997}
   `;
 
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
   const launch = document.createElement('button'); launch.id='gcsi-launch'; launch.type='button'; launch.textContent='Canvas grade sync';launch.title='Open Canvas grade sync';
-  const nav = document.querySelector('header nav,.header nav,.l-header nav,.navbar,.courseHeader');
-  if(nav) nav.append(launch); else {launch.style.cssText+=';position:fixed;right:18px;top:12px;z-index:9997';document.body.append(launch);}
+  const launcherRow=document.createElement('section');launcherRow.id='gcsi-launcher-row';
+  launcherRow.setAttribute('aria-label','Course tools');
+  launcherRow.innerHTML='<strong>Course tools</strong>';
+  launcherRow.append(launch);
+  function placeLauncher(){
+    const sidebar=document.querySelector('.l-sidebar .sidebar--content');
+    const roster=sidebar?.querySelector('.js-sidebarRoster');
+    if(sidebar){
+      if(roster){if(launcherRow.parentElement!==sidebar||launcherRow.previousElementSibling!==roster)roster.after(launcherRow);}
+      else if(launcherRow.parentElement!==sidebar)sidebar.append(launcherRow);
+    }else if(launcherRow.parentElement!==document.body)document.body.append(launcherRow);
+    const floating=!sidebar||sidebar.getBoundingClientRect().width<150;
+    if(launcherRow.classList.contains('gcsi-tools-floating')!==floating)launcherRow.classList.toggle('gcsi-tools-floating',floating);
+    const rubricImport=document.querySelector('#gs-rubric-json-import');
+    const rubricDelete=[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Bulk delete rubric items'&&!button.closest('#gcsi-panel'));
+    for(const button of [rubricImport,rubricDelete]){
+      if(button&&button.parentElement!==launcherRow)launcherRow.insertBefore(button,launch);
+    }
+  }
+  placeLauncher();
+  window.addEventListener('resize',placeLauncher);
+  const sidebarContent=document.querySelector('.l-sidebar .sidebar--content');
+  if(sidebarContent)new ResizeObserver(placeLauncher).observe(sidebarContent);
+  new MutationObserver(placeLauncher).observe(document.body,{childList:true,subtree:true});
   const backdrop=document.createElement('div');backdrop.id='gcsi-backdrop';backdrop.className='gcsi-hidden';
   const panel = document.createElement('section'); panel.id = 'gcsi-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','gcsi-title');
-  panel.innerHTML = `<header class="gcsi-head"><div><div class="gcsi-context"><span class="gcsi-context-label">Gradescope course</span><span class="gcsi-course-name" id="gcsi-gs-course">Course #${courseId}</span><span class="gcsi-course-term" id="gcsi-gs-term" hidden></span></div><h2 id="gcsi-title">Canvas grade sync</h2><p>Read-only reconciliation until you deliberately use a Gradescope action.</p></div><button class="gcsi-btn gcsi-disclosure" id="gcsi-close" type="button" aria-label="Close grade sync">Close</button></header><div class="gcsi-body"><div class="gcsi-setup"><label class="gcsi-field" style="min-width:210px"><span>Semester</span><select id="gcsi-term" disabled><option value="">Loading semesters…</option></select></label><label class="gcsi-field" style="min-width:390px"><span>Matching Canvas course</span><select id="gcsi-course" disabled><option value="">Choose a semester first</option></select></label><button class="gcsi-btn" id="gcsi-load" type="button" disabled>Use selected course</button><button class="gcsi-btn gcsi-primary" id="gcsi-check" type="button" disabled>Check all mapped grades</button><label style="display:flex;align-items:center;gap:7px;min-height:37px;font-size:12px;font-weight:700"><input id="gcsi-zero-blank" type="checkbox"${state.zeroBlank?' checked':''}> Treat Gradescope blank as Canvas 0</label></div><div id="gcsi-summary" class="gcsi-summary"></div><div class="gcsi-table-wrap"><table class="gcsi-table"><thead><tr><th>Gradescope assignment</th><th>Canvas mapping</th><th>Gradescope status</th><th>Grade agreement</th><th>Actions</th></tr></thead><tbody id="gcsi-rows"><tr><td colspan="5">Discovering Gradescope assignments…</td></tr></tbody></table></div><section id="gcsi-agreement-detail" class="gcsi-agreement-detail" hidden></section><div id="gcsi-message" role="status" aria-live="polite">No changes are made while checking.</div></div>`;
+  panel.innerHTML = `<header class="gcsi-head"><div><div class="gcsi-context"><span class="gcsi-context-label">Gradescope course</span><span class="gcsi-course-name" id="gcsi-gs-course">Course #${courseId}</span><span class="gcsi-course-term" id="gcsi-gs-term" hidden></span></div><h2 id="gcsi-title">Canvas grade sync</h2><p>Connect your course, review grades, and sync to Canvas.</p></div><button class="gcsi-btn gcsi-disclosure" id="gcsi-close" type="button" aria-label="Close grade sync">Close</button></header><div class="gcsi-body"><div class="gcsi-setup"><label class="gcsi-field" style="min-width:210px"><span>Semester</span><select id="gcsi-term" disabled><option value="">Loading semesters…</option></select></label><label class="gcsi-field" style="min-width:390px"><span>Matching Canvas course</span><select id="gcsi-course" disabled><option value="">Choose a semester first</option></select></label><button class="gcsi-btn" id="gcsi-load" type="button" disabled>Use selected course</button><button class="gcsi-btn gcsi-primary" id="gcsi-check" type="button" disabled>Check all mapped grades</button><label style="display:flex;align-items:center;gap:7px;min-height:37px;font-size:12px;font-weight:700"><input id="gcsi-zero-blank" type="checkbox"${state.zeroBlank?' checked':''}> Treat Gradescope blank as Canvas 0</label></div><div id="gcsi-summary" class="gcsi-summary"></div><div class="gcsi-table-wrap"><table class="gcsi-table"><thead><tr><th>Gradescope assignment</th><th>Canvas mapping</th><th>Gradescope status</th><th>Grade agreement</th><th>Actions</th></tr></thead><tbody id="gcsi-rows"><tr><td colspan="5">Discovering Gradescope assignments…</td></tr></tbody></table></div><section id="gcsi-agreement-detail" class="gcsi-agreement-detail" hidden></section><div id="gcsi-message" role="status" aria-live="polite">No changes are made while checking.</div></div>`;
   backdrop.append(panel);document.body.append(backdrop);
 
   const $ = (selector) => panel.querySelector(selector);
@@ -96,6 +174,52 @@
   $('#gcsi-change-course').addEventListener('click',()=>{setup.classList.remove('gcsi-collapsed');courseSummary.hidden=true;});
   filterChips.addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;state.assignmentFilter=button.dataset.filter;$('#gcsi-assignment-filter').value=state.assignmentFilter;filterChips.querySelectorAll('.gcsi-filter-chip').forEach(item=>item.classList.toggle('active',item===button));render();});
   $('#gcsi-assignment-query').value=state.assignmentQuery;$('#gcsi-assignment-filter').value=state.assignmentFilter;filterChips.querySelectorAll('.gcsi-filter-chip').forEach(item=>item.classList.toggle('active',item.dataset.filter===state.assignmentFilter));
+  // Keep existing controls and handlers, grouped around the common sync workflow.
+  const workspace=document.createElement('div');workspace.className='gcsi-workspace';
+  const connectPane=document.createElement('aside');connectPane.className='gcsi-connect-pane';
+  connectPane.innerHTML='<h3><span>1</span> Connect</h3><p>Choose the Canvas course that receives these grades.</p>';
+  const reviewPane=document.createElement('main');reviewPane.className='gcsi-review-pane';
+  reviewPane.innerHTML='<h3><span>2</span> Review grades</h3>';
+  const syncPane=document.createElement('aside');syncPane.className='gcsi-sync-pane';
+  syncPane.innerHTML='<h3><span>3</span> Sync to Canvas</h3><p>Sync every mapped assignment, regardless of the current filter or selection.</p><button id="gcsi-sync-all" class="gcsi-btn gcsi-primary" type="button">Sync all grades</button><p class="gcsi-detail">Review the assignments before confirming. Unmapped assignments are skipped.</p>';
+  const syncAll=syncPane.querySelector('#gcsi-sync-all');
+  syncAll.disabled=true;
+  syncAll.addEventListener('click',()=>{if(!state.busy)postApplicableSelected(state.gsAssignments);});
+  const tools=document.createElement('details');tools.className='gcsi-extra-tools';
+  tools.innerHTML='<summary>Other tools & selected assignments</summary>';
+  tools.append(batchBar,refreshStatuses,rosterSync);
+  connectPane.append(courseSummary,setup,optionsPanel,historyPanel);
+  const advanced=document.createElement('label');advanced.className='gcsi-advanced-toggle';
+  advanced.innerHTML='<input type="checkbox"> Show mapping, publishing & timing';
+  advanced.querySelector('input').addEventListener('change',event=>panel.classList.toggle('gcsi-advanced',event.target.checked));
+  reviewPane.append(filterBar,advanced,$('#gcsi-summary'),$('.gcsi-table-wrap'),$('#gcsi-agreement-detail'));
+  syncPane.append(postSelected,tools,publishPlan);
+  workspace.append(connectPane,reviewPane,syncPane);
+  $('.gcsi-body').replaceChildren(workspace,message);
+  const activity=document.createElement('section');activity.id='gcsi-activity';activity.setAttribute('aria-label','Tool activity');
+  activity.innerHTML='<div class="gcsi-activity-top"><span class="gcsi-activity-indicator" aria-hidden="true"></span><strong id="gcsi-activity-state">Ready</strong><span id="gcsi-activity-time"></span></div><div id="gcsi-activity-message" role="status" aria-live="polite">Choose a course to get started.</div><details><summary>Recent activity</summary><ol id="gcsi-activity-log"></ol></details>';
+  $('.gcsi-head').after(activity);
+  const activityLog=activity.querySelector('ol');
+  let activityStarted=0,activityTimer=null;
+  function updateActivityClock(){
+    const seconds=Math.floor((Date.now()-activityStarted)/1000);
+    $('#gcsi-activity-time').textContent=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} elapsed`;
+  }
+  function updateActivityBusy(busy){
+    activity.classList.toggle('gcsi-working',busy);
+    workspace.setAttribute('aria-busy',String(busy));
+    if(busy){
+      if(!activityTimer){activityStarted=Date.now();updateActivityClock();activityTimer=setInterval(updateActivityClock,1000);}
+      $('#gcsi-activity-state').textContent='Working';
+    }else{
+      clearInterval(activityTimer);activityTimer=null;
+      $('#gcsi-activity-state').textContent=message.classList.contains('bad')?'Needs attention':'Finished';
+    }
+  }
+
+  // The dropdown supplies the same filters without a duplicate row of chips.
+  filterChips.hidden=true;
+
   async function friendlyRegradeSettings(gs,publishedAt){
     const defaultEnd=localDateTime(new Date(publishedAt.getTime()+7*86400000));
     let entered;
@@ -125,7 +249,7 @@
   $('#gcsi-check').addEventListener('click', checkAll);
   rosterSync.addEventListener('click',syncCanvasRosterPrivate);
   publishSelected.addEventListener('click',()=>showPublishPlan(state.gsAssignments.filter(gs=>state.selected.has(gs.id))));
-  postSelected.addEventListener('click',postApplicableSelected);
+  postSelected.addEventListener('click',()=>postApplicableSelected());
   openRegradesSelected.addEventListener('click',showBulkRegradePlan);
   closeRegradesSelected.addEventListener('click',closeSelectedRegrades);
   selectAll.addEventListener('click',()=>{if(state.gsAssignments.length&&state.gsAssignments.every(gs=>state.selected.has(gs.id)))state.selected.clear();else state.gsAssignments.forEach(gs=>state.selected.add(gs.id));render();});
@@ -137,7 +261,21 @@
   function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function saveUiState(){sessionStorage.setItem(UI_STATE_KEY,JSON.stringify({filter:state.assignmentFilter,query:state.assignmentQuery,selected:[...state.selected]}));}
   function normalize(value) { return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
-  function setMessage(text, kind='') { message.textContent=text; message.className=kind; }
+  function setMessage(text, kind='') {
+    if(state.syncProgress)text=`Assignment ${state.syncProgress.current} of ${state.syncProgress.total} · ${text}`;
+    message.textContent=text; message.className=kind;
+    $('#gcsi-activity-message').textContent=text;
+    activity.classList.toggle('gcsi-activity-error',kind==='bad');
+    if(!state.busy)$('#gcsi-activity-state').textContent=kind==='bad'?'Needs attention':kind==='ok'?'Finished':'Ready';
+    const last=activityLog.firstElementChild;
+    if(last?.dataset.message!==text){
+      const item=document.createElement('li');item.dataset.message=text;
+      const time=document.createElement('time');time.textContent=new Date().toLocaleTimeString();
+      const description=document.createElement('span');description.textContent=text;
+      item.append(time,description);activityLog.prepend(item);
+      while(activityLog.children.length>30)activityLog.lastElementChild.remove();
+    }
+  }
   function mappings() { const value=GM_getValue(MAP_KEY, {}); return value && typeof value==='object' ? value : {}; }
   function saveMapping(gsId, canvasId) { const map=mappings(); if(canvasId) map[String(gsId)]=String(canvasId); else delete map[String(gsId)]; GM_setValue(MAP_KEY,map); state.results.delete(String(gsId)); render(); }
   function parseJsonAttr(node, name='data-react-props') { try { return JSON.parse(node?.getAttribute(name)||'{}'); } catch { return {}; } }
@@ -169,18 +307,33 @@
       if(!obj.is_versioned_assignment&&!ignoredIds.has(String(id))&&(url.includes('/assignments/') || obj.assignment_id)) add(id,name,obj);
     }));
     doc.querySelectorAll('a[href*="/assignments/"]').forEach(link => { const path=new URL(link.href,location.origin).pathname,match=path.match(new RegExp(`^/courses/${courseId}/assignments/(\\d+)/?$`)),name=link.textContent.replace(/\s+/g,' ').trim();if(match&&name&&!ignoredIds.has(match[1]))add(match[1],name,{url:path}); });
-    if(assignmentId && !found.has(assignmentId)) add(assignmentId, doc.querySelector('h1')?.textContent.trim()||`Assignment ${assignmentId}`);
     return [...found.values()].filter(a=>a.id).sort((a,b)=>a.name.localeCompare(b.name));
   }
 
-  async function discoverAssignments() {
-    await loadGradescopeIdentity();
-    let list=discoverFromDocument(document);
-    if(!location.pathname.match(/^\/courses\/\d+\/?$/) && !location.pathname.endsWith('/assignments')) {
-      const response=await fetch(`/courses/${courseId}/assignments`,{credentials:'include'}); if(response.ok){const doc=new DOMParser().parseFromString(await response.text(),'text/html'); const more=discoverFromDocument(doc); const map=new Map([...list,...more].map(a=>[a.id,a])); list=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));}
+  async function courseAssignmentList(){
+    // Dashboard links are only a subset. Use the authoritative assignment table.
+    const path=`/courses/${courseId}/assignments`;
+    let doc=document;
+    if(location.pathname.replace(/\/$/,'')!==path||!doc.querySelector('[data-react-class="AssignmentsTable"]')){
+      const response=await fetch(path,{credentials:'include'});
+      if(!response.ok)throw new Error(`Could not load the full assignment list (${response.status}). Open the Gradescope Assignments page and try again.`);
+      doc=new DOMParser().parseFromString(await response.text(),'text/html');
+      if(!doc.querySelector('[data-react-class="AssignmentsTable"]'))throw new Error('Gradescope did not return its assignment table. Open the Assignments page and try again.');
     }
-    state.gsAssignments=list; render();loadRegradeStatuses();
-    await loadCanvasCourses();
+    return discoverFromDocument(doc);
+  }
+
+  async function discoverAssignments() {
+    setBusy(true);
+    setMessage('Loading the full Gradescope assignment list…');
+    try{
+      state.gsAssignments=await courseAssignmentList();
+      render();
+      setMessage(`Loaded all ${state.gsAssignments.length} Gradescope assignments.`,'ok');
+      await loadGradescopeIdentity();
+      loadRegradeStatuses();
+      await loadCanvasCourses();
+    }finally{setBusy(false);}
   }
 
   function canvasRequest(url) { return new Promise((resolve,reject)=>GM_xmlhttpRequest({method:'GET',url:url.startsWith('http')?url:`${CANVAS}${url}`,withCredentials:true,headers:{Accept:'application/json'},timeout:30000,onload:r=>{const type=r.responseHeaders.match(/content-type:\s*([^\r\n]+)/i)?.[1]||'';if(r.status<200||r.status>=300||!type.includes('json'))return reject(new Error('Canvas did not return API data. Sign into Canvas in another tab and try again.'));try{resolve({data:JSON.parse(r.responseText),headers:r.responseHeaders});}catch{reject(new Error('Canvas returned unreadable data.'));}},onerror:()=>reject(new Error('Could not reach Canvas. Check Tampermonkey permissions.')),ontimeout:()=>reject(new Error('Canvas timed out.'))})); }
@@ -264,20 +417,21 @@
 
   function render() {
     queueMicrotask(()=>{renderRegradeControls();labelRowStatuses();renderCanvasPostingPolicy();enhanceRowActions();enhanceDashboard();refreshBatchBar();});
-    const base=assignmentId ? state.gsAssignments.filter(a=>a.id===assignmentId) : state.gsAssignments,only=base.filter(passesAssignmentFilter);
+    const base=state.gsAssignments,only=base.filter(passesAssignmentFilter);
     const options=state.canvasAssignments.map(a=>`<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
-    rows.innerHTML=only.map(gs=>{const canvas=matchedCanvas(gs),result=state.results.get(gs.id),pub=publishedStatus(gs),isPublished=state.published.get(gs.id)===true||!state.published.has(gs.id)&&gs.is_published===true,cmp=resultCell(result),action=state.actionResults.get(gs.id),needsReview=Boolean(result&&(result.error||result.compared===0||result.differences||result.unmatched)),syncFailure=action?.kind==='post'&&!action.ok;return `<tr data-gs="${gs.id}"><td class="gcsi-name"><a href="${escapeHtml(assignmentUrl(gs))}">${escapeHtml(gs.name)}</a><small>${gs.kind==='container'?`${gs.versions?.length||0} Gradescope versions · container #${gs.containerId}`:`Gradescope #${gs.id}`}</small></td><td><select class="gcsi-map" aria-label="Canvas mapping for ${escapeHtml(gs.name)}"><option value="">Auto-match exact title</option>${options}</select>${canvas?`<span class="gcsi-detail">Canvas #${canvas.id}${canvas.published===false?' · unpublished':''}</span>`:'<span class="gcsi-detail">No unique match</span>'}</td><td><span class="gcsi-status ${pub[1]}">${pub[0]}</span></td><td><button class="gcsi-result-button gcsi-status ${cmp[1]}" title="${escapeHtml(cmp[2]||'')}">${cmp[0]}</button></td><td><div class="gcsi-actions"><label title="Select for bulk actions"><input class="gcsi-select-action" type="checkbox"${state.selected.has(gs.id)?' checked':''}> Select</label><button class="gcsi-btn gcsi-one" ${canvas?'':'disabled'}>Check</button><button class="gcsi-btn gcsi-publish-one">${isPublished?'Unpublish':'Publish'}</button><button class="gcsi-btn gcsi-post-one"${canvas?'':' disabled'}>${needsReview?'Sync anyway':'Sync to Canvas'}</button></div>${action?`<details class="gcsi-detail gcsi-status ${action.ok?'ok':'bad'}"><summary>${escapeHtml(action.ok?action.message:'Canvas sync failed — view details')}</summary><div>${escapeHtml(action.message)}</div>${syncFailure?`<div class="gcsi-actions"><button class="gcsi-btn gcsi-retry-post" type="button">Retry sync</button></div>`:''}</details>`:''}</td></tr>`;}).join('')||'<tr><td colspan="5">No Gradescope assignments were found on this course page.</td></tr>';
+    rows.innerHTML=only.map(gs=>{const canvas=matchedCanvas(gs),result=state.results.get(gs.id),pub=publishedStatus(gs),isPublished=state.published.get(gs.id)===true||!state.published.has(gs.id)&&gs.is_published===true,cmp=resultCell(result),action=state.actionResults.get(gs.id),needsReview=Boolean(result&&(result.error||result.compared===0||result.differences||result.unmatched)),syncFailure=action?.kind==='post'&&!action.ok;return `<tr data-gs="${gs.id}"><td class="gcsi-name"><a href="${escapeHtml(assignmentUrl(gs))}">${escapeHtml(gs.name)}</a><small>${gs.kind==='container'?`${gs.versions?.length||0} Gradescope versions · container #${gs.containerId}`:`Gradescope #${gs.id}`}</small></td><td><select class="gcsi-map" aria-label="Canvas mapping for ${escapeHtml(gs.name)}"><option value="">Auto-match exact title</option>${options}</select>${canvas?`<span class="gcsi-detail">Canvas #${canvas.id}${canvas.published===false?' · unpublished':''}</span>`:'<span class="gcsi-detail">No unique match</span>'}</td><td><span class="gcsi-status ${pub[1]}">${pub[0]}</span></td><td><button class="gcsi-result-button gcsi-status ${cmp[1]}" title="${escapeHtml(cmp[2]||'')}">${cmp[0]}</button></td><td><div class="gcsi-actions"><label title="Select for bulk actions"><input class="gcsi-select-action" type="checkbox"${state.selected.has(gs.id)?' checked':''}> Select</label><button class="gcsi-btn gcsi-one" ${canvas?'':'disabled'}>Check</button><button class="gcsi-btn gcsi-publish-one">${isPublished?'Unpublish':'Publish'}</button><button class="gcsi-btn gcsi-post-one"${canvas?'':' disabled'}>${needsReview?'Sync anyway':'Sync to Canvas'}</button></div>${action?`<details class="gcsi-detail gcsi-status ${action.ok?'ok':'bad'}"><summary>${escapeHtml(action.ok?action.message:'Canvas sync failed — view details')}</summary><div>${escapeHtml(action.message)}</div>${syncFailure?`<div class="gcsi-actions"><button class="gcsi-btn gcsi-retry-post" type="button">Retry sync</button></div>`:''}</details>`:''}</td></tr>`;}).join('')||`<tr><td colspan="5">${base.length?'No assignments match this filter. Choose All assignments to see everything.':'No Gradescope assignments were found on this course page.'}</td></tr>`;
     rows.querySelectorAll('tr[data-gs]').forEach(tr=>{const gs=state.gsAssignments.find(a=>a.id===tr.dataset.gs),timing=deadlineState(gs),cell=document.createElement('td');cell.innerHTML=`<span class="gcsi-status ${timing.className}">${escapeHtml(timing.label)}</span><small class="gcsi-detail">${escapeHtml(timing.detail)}</small>`;tr.lastElementChild.before(cell);});rows.querySelector('tr:not([data-gs]) td')?.setAttribute('colspan','6');
     rows.querySelectorAll('tr[data-gs]').forEach(tr=>{const gs=state.gsAssignments.find(a=>a.id===tr.dataset.gs),select=tr.querySelector('.gcsi-map'),explicit=mappings()[gs.id];select.value=explicit&&state.canvasAssignments.some(a=>String(a.id)===String(explicit))?String(explicit):'';select.addEventListener('change',()=>saveMapping(gs.id,select.value));tr.querySelector('.gcsi-one').addEventListener('click',()=>checkOne(gs));tr.querySelector('.gcsi-result-button').addEventListener('click',()=>{const result=state.results.get(gs.id);if(result)showAgreementDetails(gs,result);});tr.querySelector('.gcsi-select-action').addEventListener('change',event=>{event.target.checked?state.selected.add(gs.id):state.selected.delete(gs.id);updateBulkButtons();refreshBatchBar();});tr.querySelector('.gcsi-publish-one').addEventListener('click',()=>state.published.get(gs.id)===true||!state.published.has(gs.id)&&gs.is_published===true?runAssignmentAction(gs,'unpublish'):showPublishPlan([gs]));tr.querySelector('.gcsi-post-one').addEventListener('click',()=>runAssignmentAction(gs,'post'));tr.querySelector('.gcsi-retry-post')?.addEventListener('click',()=>runAssignmentAction(gs,'post'));});
     const workflows=base.map(workflowState),readyPublish=workflows.filter(item=>item.label==='Ready to publish').length,readyPost=workflows.filter(item=>item.label==='Ready to sync').length,hidden=workflows.filter(item=>item.label==='In Canvas · Hidden').length,changed=workflows.filter(item=>item.label==='Grades changed after sync').length,attention=workflows.filter(item=>['Review Canvas differences','Canvas sync failed','Canvas mapping needed'].includes(item.label)).length,complete=workflows.filter(item=>item.label==='Complete').length;
     $('#gcsi-summary').innerHTML=`<span class="gcsi-chip">${base.length} assignment${base.length===1?'':'s'}</span><span class="gcsi-chip ok">${readyPublish} ready to publish</span><span class="gcsi-chip ok">${readyPost} ready to post</span><span class="gcsi-chip warn">${hidden} hidden in Canvas</span><span class="gcsi-chip bad">${changed} changed after post</span><span class="gcsi-chip bad">${attention} need attention</span><span class="gcsi-chip ok">${complete} complete</span>`;$('#gcsi-filter-count').textContent=`Showing ${only.length} of ${base.length}`;
     $('#gcsi-check').disabled=state.busy||!base.some(a=>matchedCanvas(a));
+    syncAll.disabled=state.busy||!state.gsAssignments.some(gs=>matchedCanvas(gs));
     updateBulkButtons();refreshBatchBar();
     enhanceNativeActions();
     saveUiState();
   }
 
-  function setBusy(value){state.busy=value;panel.querySelectorAll('button').forEach(b=>{if(b.id!=='gcsi-close')b.disabled=value||(b.classList.contains('gcsi-one')&&!matchedCanvas(state.gsAssignments.find(a=>a.id===b.closest('tr')?.dataset.gs)));});if(!value)render();}
+  function setBusy(value){state.busy=value;updateActivityBusy(value);panel.querySelectorAll('button').forEach(b=>{if(b.id!=='gcsi-close')b.disabled=value||(b.classList.contains('gcsi-one')&&!matchedCanvas(state.gsAssignments.find(a=>a.id===b.closest('tr')?.dataset.gs)));});if(!value)render();}
   function parseCsv(text) { const out=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v!==''))out.push(row);row=[];cell='';}else cell+=c;}if(cell||row.length){row.push(cell);out.push(row);}return out; }
   function column(headers, patterns){return headers.findIndex(h=>patterns.some(p=>p.test(normalize(h))));}
   function identityKeys(...values){const keys=new Set();values.forEach(value=>{const clean=String(value||'').trim().toLowerCase();if(!clean)return;keys.add(clean);if(clean.includes('@'))keys.add(clean.split('@')[0]);});return [...keys];}
@@ -316,8 +470,8 @@
       records.filter(record=>String(record.score??'').trim()!==''&&!used.has(record.index)).forEach(record=>{unmatched++;details.push({student:record.label,reason:'Gradescope student was not found in Canvas; the Gradescope roster may need to be synced',gradescope:record.score,canvas:'not found'});});state.results.set(gs.id,{compared,differences,unmatched,zeroFillUserIds,gradeUpdates,details,canvasGraded:submissions.filter(item=>item.score!=null&&item.score!=='').length,canvasHidden:submissions.filter(item=>canvas.post_manually&&item.score!=null&&item.score!==''&&!item.posted_at).length,canvasVisible:submissions.filter(item=>item.score!=null&&item.score!==''&&(!canvas.post_manually||item.posted_at)).length,postManually:Boolean(canvas.post_manually)});if(!quiet)setMessage(`${gs.name}: ${compared} matched students; ${differences} score differences; ${unmatched} unmatched or nonnumeric records. ${gradeUpdates.length} direct Canvas grade${gradeUpdates.length===1?'':'s'} ready to sync.`,!compared||differences||unmatched?'bad':'ok');}
     catch(error){state.results.set(gs.id,{error:error.message});if(!quiet)setMessage(`${gs.name}: ${error.message}`,'bad');}finally{recordCheck(gs,state.results.get(gs.id));if(!quiet)setBusy(false);}
   }
-  async function checkAll(){setBusy(true);const targets=(assignmentId?state.gsAssignments.filter(a=>a.id===assignmentId):state.gsAssignments).filter(a=>matchedCanvas(a));for(let i=0;i<targets.length;i++){setMessage(`Checking ${i+1} of ${targets.length}: ${targets[i].name}…`);await checkOne(targets[i],true);render();}const bad=[...state.results.values()].filter(r=>r.error||r.differences||r.unmatched).length;setBusy(false);setMessage(`Finished checking ${targets.length} assignments. ${bad} need attention.`,bad?'bad':'ok');}
-  async function refreshAllStatuses(){if(state.busy)return;const targets=assignmentId?state.gsAssignments.filter(item=>item.id===assignmentId):state.gsAssignments;setBusy(true);setMessage(`Refreshing publication and regrade status for ${targets.length} assignments…`);let cursor=0,failed=0;const worker=async()=>{while(cursor<targets.length){const gs=targets[cursor++];try{const [review,regrade]=await Promise.all([assignmentReviewDocument(gs),regradeSettingsDocument(gs)]),publication=gs.kind==='container'&&typeof gs.is_published==='boolean'?gs.is_published:publicationFromDocument(review),info=regradeInfoFromDocument(regrade);if(publication!==null)state.published.set(gs.id,publication);if(info)state.regrades.set(gs.id,info);}catch{failed++;}}};await Promise.all(Array.from({length:Math.min(4,targets.length)},worker));setBusy(false);setMessage(`Refreshed ${targets.length-failed} of ${targets.length} assignment statuses${failed?`; ${failed} unavailable`:''}.`,failed?'bad':'ok');}
+  async function checkAll(){setBusy(true);const targets=state.gsAssignments.filter(a=>matchedCanvas(a));for(let i=0;i<targets.length;i++){setMessage(`Checking ${i+1} of ${targets.length}: ${targets[i].name}…`);await checkOne(targets[i],true);render();}const bad=[...state.results.values()].filter(r=>r.error||r.differences||r.unmatched).length;setBusy(false);setMessage(`Finished checking ${targets.length} assignments. ${bad} need attention.`,bad?'bad':'ok');}
+  async function refreshAllStatuses(){if(state.busy)return;const targets=state.gsAssignments;setBusy(true);setMessage(`Refreshing publication and regrade status for ${targets.length} assignments…`);let cursor=0,failed=0;const worker=async()=>{while(cursor<targets.length){const gs=targets[cursor++];try{const [review,regrade]=await Promise.all([assignmentReviewDocument(gs),regradeSettingsDocument(gs)]),publication=gs.kind==='container'&&typeof gs.is_published==='boolean'?gs.is_published:publicationFromDocument(review),info=regradeInfoFromDocument(regrade);if(publication!==null)state.published.set(gs.id,publication);if(info)state.regrades.set(gs.id,info);}catch{failed++;}}};await Promise.all(Array.from({length:Math.min(4,targets.length)},worker));setBusy(false);setMessage(`Refreshed ${targets.length-failed} of ${targets.length} assignment statuses${failed?`; ${failed} unavailable`:''}.`,failed?'bad':'ok');}
 
   function renderActionHistory(){const body=$('#gcsi-action-history-body');if(!body)return;const actions=state.actionHistory.length?state.actionHistory.map(item=>`<div class="gcsi-history-row"><span>${escapeHtml(new Date(item.timestamp).toLocaleString())}</span><strong>${escapeHtml(item.assignment)}</strong><span>${escapeHtml(item.action)}</span><strong class="gcsi-status ${item.ok?'ok':'bad'}">${escapeHtml(item.message)}${!item.ok&&['publish','unpublish','post'].includes(item.kind)?` <button class="gcsi-btn gcsi-retry-action" data-time="${escapeHtml(item.timestamp)}" type="button">Retry</button>`:''}</strong></div>`).join(''):'<div class="gcsi-history-empty">No publish, post, or regrade actions recorded.</div>',checks=state.checkHistory.length?state.checkHistory.slice(0,50).map(item=>`<div class="gcsi-history-row"><span>${escapeHtml(new Date(item.timestamp).toLocaleString())}</span><strong>${escapeHtml(item.assignment)}</strong><span>Canvas check</span><strong class="gcsi-status ${item.error||item.differences||item.unmatched?'bad':'ok'}">${item.error?escapeHtml(item.error):`${item.compared} compared · ${item.differences} differ · ${item.unmatched} unmatched`}</strong></div>`).join(''):'<div class="gcsi-history-empty">No saved Canvas checks yet.</div>';body.innerHTML=`<h4>Actions</h4>${actions}<h4>Canvas check history</h4>${checks}`;}
   function logAction(gs,kind,ok,message){state.actionHistory.unshift({timestamp:new Date().toISOString(),assignment:gs.name,assignmentId:gs.id,kind,action:kind==='publish'?'Publish':kind==='unpublish'?'Unpublish':kind==='regrades'?'Regrade requests':kind==='policy'?'Canvas posting policy':'Direct Canvas sync',ok,message});state.actionHistory=state.actionHistory.slice(0,100);GM_setValue(ACTION_HISTORY_KEY,state.actionHistory);renderActionHistory();}
@@ -325,7 +479,7 @@
   function selectedAssignments(){return state.gsAssignments.filter(gs=>state.selected.has(gs.id));}
   function showBulkRegradePlan(){const selected=selectedAssignments(),targets=selected.filter(gs=>isAssignmentPublished(gs)&&state.regrades.get(gs.id)?.enabled===false),skipped=selected.length-targets.length;if(!targets.length){setMessage('No selected assignments are both published and closed for regrades.','bad');return;}const defaultValue=localDateTime(new Date(Date.now()+7*86400000));publishPlan.innerHTML=`<div class="gcsi-plan-head"><div><h3>Open regrades for selected assignments</h3><span class="gcsi-detail">Each deadline defaults to one week from now.${skipped?` ${skipped} selected assignment${skipped===1?' was':'s were'} skipped because regrades are already open, unavailable, or the assignment is unpublished.`:''}</span></div></div><div class="gcsi-plan-list">${targets.map(gs=>`<div class="gcsi-plan-row" data-id="${escapeHtml(gs.id)}"><strong>${escapeHtml(gs.name)}</strong><span class="gcsi-detail">Regrades will open now</span><input class="gcsi-bulk-regrade-deadline" type="datetime-local" value="${defaultValue}" aria-label="Regrade deadline for ${escapeHtml(gs.name)}"></div>`).join('')}</div><div class="gcsi-plan-actions"><button class="gcsi-btn" id="gcsi-bulk-regrade-cancel" type="button">Cancel</button><button class="gcsi-btn gcsi-primary" id="gcsi-bulk-regrade-apply" type="button">Open regrades for ${targets.length}</button></div>`;publishPlan.hidden=false;publishPlan.querySelector('#gcsi-bulk-regrade-cancel').addEventListener('click',()=>{publishPlan.hidden=true;publishPlan.replaceChildren();});publishPlan.querySelector('#gcsi-bulk-regrade-apply').addEventListener('click',async()=>{const plans=[];for(const row of publishPlan.querySelectorAll('.gcsi-plan-row')){const end=new Date(row.querySelector('.gcsi-bulk-regrade-deadline').value);if(Number.isNaN(end.getTime())||end<=new Date()){setMessage('Every regrade deadline must be in the future.','bad');return;}plans.push({gs:state.gsAssignments.find(item=>item.id===row.dataset.id),end});}publishPlan.hidden=true;publishPlan.replaceChildren();setBusy(true);let success=0;for(let i=0;i<plans.length;i++){const {gs,end}=plans[i],start=new Date();setMessage(`Opening regrades ${i+1} of ${plans.length}: ${gs.name}…`);try{await updateRegradesPrivate(gs,true,start,end);const detail=`Opened until ${end.toLocaleString()}`;state.actionResults.set(gs.id,{ok:true,message:detail});logAction(gs,'regrades',true,detail);success++;}catch(error){state.actionResults.set(gs.id,{ok:false,message:error.message});logAction(gs,'regrades',false,error.message);}}setBusy(false);setMessage(`Opened regrades for ${success} of ${plans.length} selected assignments.`,success===plans.length?'ok':'bad');});}
   async function closeSelectedRegrades(){const selected=selectedAssignments(),targets=selected.filter(gs=>state.regrades.get(gs.id)?.enabled===true),skipped=selected.length-targets.length;if(!targets.length){setMessage('No selected assignments currently have open regrades.','bad');return;}if(!confirm(`Close regrade requests for ${targets.length} selected assignment${targets.length===1?'':'s'}?${skipped?`\n\n${skipped} selected assignment${skipped===1?' is':'s are'} already closed or unavailable and will be skipped.`:''}`))return;setBusy(true);let success=0;for(let i=0;i<targets.length;i++){const gs=targets[i];setMessage(`Closing regrades ${i+1} of ${targets.length}: ${gs.name}…`);try{await updateRegradesPrivate(gs,false);const detail='Regrade requests disabled';state.actionResults.set(gs.id,{ok:true,message:detail});logAction(gs,'regrades',true,detail);success++;}catch(error){state.actionResults.set(gs.id,{ok:false,message:error.message});logAction(gs,'regrades',false,error.message);}}setBusy(false);setMessage(`Closed regrades for ${success} of ${targets.length} selected assignments.`,success===targets.length?'ok':'bad');}
-  async function postApplicableSelected(){const selected=selectedAssignments(),targets=selected.filter(gs=>matchedCanvas(gs)),skipped=selected.filter(gs=>!matchedCanvas(gs));if(!targets.length){setMessage('No selected assignments have a Canvas mapping.','bad');return;}const zeroCount=state.zeroBlank?targets.reduce((total,gs)=>total+(state.results.get(gs.id)?.zeroFillUserIds?.length||0),0):0,manualCount=targets.filter(gs=>matchedCanvas(gs)?.post_manually).length,visibilityNote=manualCount?`${manualCount} assignment${manualCount===1?'':'s'} use${manualCount===1?'s':''} manual posting and will remain hidden from students.`:'Selected assignments use automatic posting and may be visible immediately.';publishPlan.innerHTML=`<div class="gcsi-plan-head"><div><h3>Review direct Canvas sync</h3><span class="gcsi-detail">The checked Gradescope scores will be written directly to the mapped Canvas assignments. Gradescope’s posting job is not used.</span></div></div><div class="gcsi-plan-list">${targets.map(gs=>`<div class="gcsi-plan-row"><strong>${escapeHtml(gs.name)}</strong><span class="gcsi-detail">Canvas: ${escapeHtml(matchedCanvas(gs)?.name||'Not mapped')}</span><span>${state.results.has(gs.id)?`${state.results.get(gs.id)?.gradeUpdates?.length||0} grades ready to sync`:'Will check before syncing'}</span></div>`).join('')}${skipped.map(gs=>`<div class="gcsi-plan-row"><strong>${escapeHtml(gs.name)}</strong><span class="gcsi-status warn">Skipped</span><span>No Canvas mapping</span></div>`).join('')}</div><p class="gcsi-detail">${escapeHtml(visibilityNote)}<br>${zeroCount?`${zeroCount} matched blank Gradescope grade${zeroCount===1?'':'s'} will be written as Canvas zero. `:''}${state.zeroBlank?'Blank-as-zero is enabled.':'Blank-as-zero is off; blank Gradescope grades are skipped.'}</p><div class="gcsi-plan-actions"><button class="gcsi-btn" id="gcsi-post-preview-cancel" type="button">Cancel</button><button class="gcsi-btn gcsi-primary" id="gcsi-post-preview-apply" type="button">Sync ${targets.length} assignment${targets.length===1?'':'s'} to Canvas</button></div>`;publishPlan.hidden=false;publishPlan.querySelector('#gcsi-post-preview-cancel').addEventListener('click',()=>{publishPlan.hidden=true;publishPlan.replaceChildren();});publishPlan.querySelector('#gcsi-post-preview-apply').addEventListener('click',async()=>{publishPlan.hidden=true;publishPlan.replaceChildren();let success=0;try{for(let i=0;i<targets.length;i++){state.syncProgress={current:i+1,total:targets.length};if(await runAssignmentAction(targets[i],'post',{confirmed:true}))success++;}}finally{state.syncProgress=null;}setMessage(`Synced ${success} of ${targets.length} applicable assignments${skipped.length?`; skipped ${skipped.length}`:''}.`,success===targets.length?'ok':'bad');});}
+  async function postApplicableSelected(assignments){const selected=Array.isArray(assignments)?assignments:selectedAssignments(),targets=selected.filter(gs=>matchedCanvas(gs)),skipped=selected.filter(gs=>!matchedCanvas(gs));if(!targets.length){setMessage('No selected assignments have a Canvas mapping.','bad');return;}const zeroCount=state.zeroBlank?targets.reduce((total,gs)=>total+(state.results.get(gs.id)?.zeroFillUserIds?.length||0),0):0,manualCount=targets.filter(gs=>matchedCanvas(gs)?.post_manually).length,visibilityNote=manualCount?`${manualCount} assignment${manualCount===1?'':'s'} use${manualCount===1?'s':''} manual posting and will remain hidden from students.`:'Selected assignments use automatic posting and may be visible immediately.';publishPlan.innerHTML=`<div class="gcsi-plan-head"><div><h3>Review direct Canvas sync</h3><span class="gcsi-detail">The checked Gradescope scores will be written directly to the mapped Canvas assignments. Gradescope’s posting job is not used.</span></div></div><div class="gcsi-plan-list">${targets.map(gs=>`<div class="gcsi-plan-row"><strong>${escapeHtml(gs.name)}</strong><span class="gcsi-detail">Canvas: ${escapeHtml(matchedCanvas(gs)?.name||'Not mapped')}</span><span>${state.results.has(gs.id)?`${state.results.get(gs.id)?.gradeUpdates?.length||0} grades ready to sync`:'Will check before syncing'}</span></div>`).join('')}${skipped.map(gs=>`<div class="gcsi-plan-row"><strong>${escapeHtml(gs.name)}</strong><span class="gcsi-status warn">Skipped</span><span>No Canvas mapping</span></div>`).join('')}</div><p class="gcsi-detail">${escapeHtml(visibilityNote)}<br>${zeroCount?`${zeroCount} matched blank Gradescope grade${zeroCount===1?'':'s'} will be written as Canvas zero. `:''}${state.zeroBlank?'Blank-as-zero is enabled.':'Blank-as-zero is off; blank Gradescope grades are skipped.'}</p><div class="gcsi-plan-actions"><button class="gcsi-btn" id="gcsi-post-preview-cancel" type="button">Cancel</button><button class="gcsi-btn gcsi-primary" id="gcsi-post-preview-apply" type="button">Sync ${targets.length} assignment${targets.length===1?'':'s'} to Canvas</button></div>`;publishPlan.hidden=false;publishPlan.querySelector('#gcsi-post-preview-cancel').addEventListener('click',()=>{publishPlan.hidden=true;publishPlan.replaceChildren();});publishPlan.querySelector('#gcsi-post-preview-apply').addEventListener('click',async()=>{publishPlan.hidden=true;publishPlan.replaceChildren();let success=0;try{for(let i=0;i<targets.length;i++){state.syncProgress={current:i+1,total:targets.length};if(await runAssignmentAction(targets[i],'post',{confirmed:true}))success++;}}finally{state.syncProgress=null;}setMessage(`Synced ${success} of ${targets.length} applicable assignments${skipped.length?`; skipped ${skipped.length}`:''}.`,success===targets.length?'ok':'bad');});}
   function updateBulkButtons(){const count=state.selected.size,selected=selectedAssignments(),shown=state.gsAssignments.filter(passesAssignmentFilter),canOpen=selected.some(gs=>isAssignmentPublished(gs)&&state.regrades.get(gs.id)?.enabled===false),canClose=selected.some(gs=>state.regrades.get(gs.id)?.enabled===true),allSelected=state.gsAssignments.length>0&&state.gsAssignments.every(gs=>state.selected.has(gs.id)),allShown=shown.length>0&&shown.every(gs=>state.selected.has(gs.id));selectAll.textContent=allSelected?'Clear all':`Select all${state.gsAssignments.length?` (${state.gsAssignments.length})`:''}`;selectShown.textContent=allShown?`Clear shown (${shown.length})`:`Select shown (${shown.length})`;publishSelected.textContent=`Publish selected${count?` (${count})`:''}`;postSelected.textContent=`Sync selected to Canvas${count?` (${count})`:''}`;openRegradesSelected.textContent=`Open regrades${count?` (${count})`:''}`;closeRegradesSelected.textContent=`Close regrades${count?` (${count})`:''}`;selectAll.disabled=state.busy||!state.gsAssignments.length;selectShown.disabled=state.busy||!shown.length;publishSelected.disabled=state.busy||!count;postSelected.disabled=state.busy||!selected.some(gs=>matchedCanvas(gs));openRegradesSelected.disabled=state.busy||!canOpen;closeRegradesSelected.disabled=state.busy||!canClose;}
   function actionPattern(kind){return kind==='publish'?/^publish(?: all)? grades?$/i:/^unpublish(?: all)? grades?$/i;}
   function controlText(node){return String(node.textContent||node.value||node.getAttribute?.('aria-label')||'').replace(/\s+/g,' ').trim();}
