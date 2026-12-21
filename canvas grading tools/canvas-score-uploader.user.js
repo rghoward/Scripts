@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Canvas TSV Score Uploader
 // @namespace    https://gatech.instructure.com/
-// @version      1.9.0
+// @version      1.9.1
 // @description  Safely preview and upload a TSV/CSV score column to one Canvas assignment.
 // @match        https://gatech.instructure.com/courses/*
 // @match        https://gatech.instructure.com/courses*
@@ -124,6 +124,13 @@
     document.querySelector('#ctsu-upload').disabled = !ready.length;
   }
   function csrf() {
+    const cookie = document.cookie.split(';').map(value => value.trim()).find(value => value.startsWith('_csrf_token='));
+    if (cookie) {
+      try {
+        const token = decodeURIComponent(cookie.slice('_csrf_token='.length));
+        if (token) return token;
+      } catch { /* Fall back to the token supplied by the page. */ }
+    }
     const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
     return document.querySelector('meta[name="csrf-token" i],meta[name="csrf_token" i],meta[name="csrfToken" i]')?.content || document.querySelector('input[name="authenticity_token"]')?.value || page.ENV?.csrf_token || page.ENV?.csrfToken || page.ENV?.CSRF_TOKEN || page.csrfToken || '';
   }
